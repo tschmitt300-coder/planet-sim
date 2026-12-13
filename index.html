@@ -134,6 +134,7 @@ button:disabled{opacity:.42;cursor:not-allowed}
 .g .gh b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .gb{height:8px;border-radius:4px;background:var(--line);margin-top:5px;overflow:hidden}
 .gb i{display:block;height:100%;width:0;border-radius:4px;transition:width .3s}
+.gb{position:relative}.gb .win{position:absolute;top:0;bottom:0;border-left:2px solid var(--ink);border-right:2px solid var(--ink);background:rgba(239,233,221,.16);pointer-events:none}
 .energy{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .energy .gb{flex:1;height:12px;border-radius:6px;margin:0}
 #enbar{background:linear-gradient(90deg,#5bb8e0,#c8ecff)}
@@ -176,11 +177,11 @@ button:disabled{opacity:.42;cursor:not-allowed}
 <section>
  <h2 class="lab">Climate and air</h2>
  <div class="gauges">
-  <div class="g"><div class="gh">Temperature<b id="v-T">–</b></div><div class="gb"><i id="b-T"></i></div></div>
+  <div class="g"><div class="gh">Air temperature<b id="v-T">–</b></div><div class="gb"><i id="b-T"></i><span class="win" id="w-T" hidden></span></div></div>
+  <div class="g"><div class="gh">Sea temperature<b id="v-sst">–</b></div><div class="gb"><i id="b-sst"></i><span class="win" id="w-sst" hidden></span></div></div>
   <div class="g"><div class="gh">Carbon dioxide<b id="v-co2">–</b></div><div class="gb"><i id="b-co2" style="background:#c9ae86"></i></div></div>
   <div class="g"><div class="gh">Oxygen<b id="v-o2">–</b></div><div class="gb"><i id="b-o2" style="background:#9fcbff"></i></div></div>
-  <div class="g"><div class="gh">Ocean<b id="v-sea">–</b></div><div class="gb"><i id="b-sea" style="background:var(--sea)"></i></div></div>
-  <div class="g"><div class="gh">Dry land<b id="v-land">–</b></div><div class="gb"><i id="b-land" style="background:#b88b5c"></i></div></div>
+  <div class="g"><div class="gh">Ocean / land<b id="v-sea">–</b></div><div class="gb"><i id="b-sea" style="background:var(--sea)"></i></div></div>
   <div class="g"><div class="gh">Ice<b id="v-ice">–</b></div><div class="gb"><i id="b-ice" style="background:var(--ice)"></i></div></div>
   <div class="g"><div class="gh">Species<b id="v-bio">–</b></div><div class="gb"><i id="b-bio" style="background:var(--life)"></i></div></div>
   <div class="g"><div class="gh">Sunlight vs Earth<b id="v-sun">–</b></div><div class="gb"><i id="b-sun" style="background:#ffe2b8"></i></div></div>
@@ -802,14 +803,18 @@ function ui(){if(!S)return;const[a,u]=ageTxt(S.t);$('age').textContent=a;$('ageu
  const T=S.T;setBar('T',(T+60)/180,T>=1000?Math.round(T).toLocaleString()+' °C':Math.round(T)+' °C',T<-5?'#a9d6f5':T<35?'#66d48a':T<70?'#ffb35c':'#ff6a3d');
  setBar('co2',(Math.log10(S.co2)+4.5)/6.6,S.co2<0.01?Math.round(S.co2*1e6)+' ppm':S.co2.toFixed(S.co2<10?2:0)+' bar');
  setBar('o2',S.o2/1.3,(S.o2*21<1?(S.o2*21).toFixed(2):Math.round(S.o2*21))+'%');
- setBar('sea',S.oceanFrac,S.runaway&&S.ocean>0.003?'Boiling':S.ocean<0.003?'None':Math.round(S.oceanFrac*100)+'%');
- setBar('land',S.ocean<0.003?1:S.landFrac,Math.round((S.ocean<0.003?1:S.landFrac)*100)+'%');
+ const hasSea=S.ocean>0.003,sst=hasSea?Math.max(-2,T):null;
+ setBar('sst',hasSea?(sst+60)/180:0,!hasSea?'No seas':S.runaway?'Boiling':S.ice>0.92?Math.round(sst)+' °C under ice':Math.round(sst)+' °C',sst==null?'':sst<0?'#a9d6f5':sst<35?'#5bb8e0':sst<70?'#ffb35c':'#ff6a3d');
+ setBar('sea',S.oceanFrac,S.runaway&&hasSea?'Boiling':!hasSea?'None':Math.round(S.oceanFrac*100)+' / '+Math.round(S.landFrac*100)+'%');
+ const WIN={1:[0,95],2:[-5,75],3:[-5,65],4:[-2,55],5:[0,42],6:[0,40],7:[2,36],8:[5,32]},nx=S.stage+1,wn=S.over?null:WIN[nx],onSea=nx<=5;
+ for(const[id,show]of[['sst',onSea],['T',!onSea]]){const el=$('w-'+id);if(wn&&show){const a=clamp((wn[0]+60)/180,0,1),b=clamp((wn[1]+60)/180,0,1);el.style.left=(a*100)+'%';el.style.width=((b-a)*100)+'%';el.hidden=false}else el.hidden=true}
+ let tnote='';if(wn){const v=onSea?sst:T;if(v!=null)tnote=` ${onSea?'Seas are':'It is'} ${Math.round(v)} °C now${v>wn[0]&&v<wn[1]?', which works.':v>=wn[1]?', too hot.':', too cold.'}`}
  setBar('ice',S.ice,Math.round(S.ice*100)+'%');
  setBar('bio',S.bio>0?Math.log10(S.bio)/7.1:0,S.bio<1?'None':fmtN(S.bio));
  setBar('sun',S.flux/2,S.flux>=10?Math.round(S.flux).toLocaleString()+'×':Math.round(S.flux*100)+'%');
  $('stage').textContent=S.stage?SIM.STAGES[S.stage][0]:(S.lifeStart>=0?'Extinct':'No life yet');$('stage').style.color=S.stage?'':'var(--mut)';
  [...$('pips').children].forEach((p,i)=>{const n=i+1;p.className=n<=S.stage?'on'+(n===S.stage?' cur':''):n<=S.maxStage?'was':''});
- $('hint').textContent=S.over?'':SIM.hint(S);
+ $('hint').textContent=S.over?'':SIM.hint(S)+tnote;
  $('enbar').style.width=S.energy+'%';$('ent').textContent=Math.floor(S.energy)+' / 100';
  for(const b of $('powers').children){const why=SIM.canUse(S,b.dataset.p);b.disabled=!!why;b.title=why||''}
  const sig=S.log.length+':'+(S.log[0]&&S.log[0].t);if(sig!==logSig){logSig=sig;const L=$('log');L.textContent='';
