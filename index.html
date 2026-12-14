@@ -26,7 +26,7 @@ setInterval(psSave,5000);document.addEventListener('visibilitychange',()=>{if(do
 
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Planet simulator</title>
-<meta name="claude:search" content="A planet simulator game that follows one world from a molten ball of dust through its first oceans, microbes, oxygen, animals, forests, minds and the death of its star. Continents drift into supercontinents, asteroids and flood volcanoes cause mass extinctions, and you spend cosmic energy on comets, sparks of life, volcanoes, algae blooms orbit nudges and guiding young civilizations, an ozone layer that supernovas can strip, stellar flares, coronal mass ejections and auroras, multiple moons that collide or break into rings, aimed by tapping the planet, alien visitors you can welcome or turn away, a choice of day length from 6 hours to 40 days, with red dwarf eyeball worlds, supernovas, rogue planets, a calm-to-wild disaster setting, seed codes, achievements, a hall of fame and an ambient soundscape. A rotating pixel planet on a starfield with live climate gauges, a timeline and scrubbable charts of the planet's whole history, like a god game or SimEarth.">
+<meta name="claude:search" content="A planet simulator game that follows one world from a molten ball of dust through its first oceans, microbes, oxygen, animals, forests, minds and the death of its star. Continents drift into supercontinents, asteroids and flood volcanoes cause mass extinctions, and you spend cosmic energy on comets, sparks of life, volcanoes, algae blooms orbit nudges and guiding young civilizations, an ozone layer that supernovas can strip, stellar flares, coronal mass ejections and auroras, multiple moons that collide or break into rings, aimed by tapping the planet, alien visitors you can welcome or turn away, invasions and alien occupation, a choice of day length from 6 hours to 40 days, with red dwarf eyeball worlds, supernovas, rogue planets, a calm-to-wild disaster setting, seed codes, achievements, a hall of fame and an ambient soundscape. A rotating pixel planet on a starfield with live climate gauges, a timeline and scrubbable charts of the planet's whole history, like a god game or SimEarth.">
 <style>
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#06080d;--panel:#0d1119;--card:#131926;--line:#202839;--ink:#efe9dd;--mut:#98a0b0;--acc:#ff6a3d;--life:#66d48a;--sea:#5bb8e0;--ice:#d3e8f6;--sand:#d9b98a}
 *{box-sizing:border-box;min-width:0}
@@ -95,6 +95,11 @@ button:disabled{opacity:.42;cursor:not-allowed}
  <canvas id="cv" aria-label="Your planet, rotating in space"></canvas>
  <div id="toasts" aria-live="polite"></div>
  <div id="tap" class="tap" hidden><p id="tapw">Aim here</p><button data-t="comet">Comet here<em>30</em></button><button data-t="volcano">Supervolcano here<em>25</em></button><button data-t="x">Cancel</button></div>
+ <div id="isheet" class="sheet" hidden role="dialog" aria-labelledby="isheeth">
+  <h3 id="isheeth">Invasion</h3>
+  <p id="isheetm">An alien fleet is attacking.</p>
+  <div class="row"><button id="irally" class="pri">Rally the defenders · 30</button><button id="ialone">Let them fight</button></div>
+ </div>
  <div id="asheet" class="sheet alien" hidden role="dialog" aria-labelledby="asheeth">
   <h3 id="asheeth">Visitors</h3>
   <p id="asheetm">A ship has entered orbit.</p>
@@ -180,7 +185,7 @@ button:disabled{opacity:.42;cursor:not-allowed}
  <div class="gauges">
   <div class="g"><div class="gh">Air temperature<b id="v-T">–</b></div><div class="gb"><i id="b-T"></i><span class="win" id="w-T" hidden></span></div></div>
   <div class="g"><div class="gh">Sea temperature<b id="v-sst">–</b></div><div class="gb"><i id="b-sst"></i><span class="win" id="w-sst" hidden></span></div></div>
-  <div class="g"><div class="gh">Carbon dioxide<b id="v-co2">–</b></div><div class="gb"><i id="b-co2" style="background:#c9ae86"></i></div></div>
+  <div class="g"><div class="gh">CO₂<b id="v-co2">–</b></div><div class="gb"><i id="b-co2" style="background:#c9ae86"></i></div></div>
   <div class="g"><div class="gh">Oxygen<b id="v-o2">–</b></div><div class="gb"><i id="b-o2" style="background:#9fcbff"></i></div></div>
   <div class="g"><div class="gh">Ozone layer<b id="v-oz">–</b></div><div class="gb"><i id="b-oz"></i></div></div>
   <div class="g"><div class="gh">Ocean / land<b id="v-sea">–</b></div><div class="gb"><i id="b-sea" style="background:var(--sea)"></i></div></div>
@@ -205,7 +210,7 @@ button:disabled{opacity:.42;cursor:not-allowed}
  <div class="energy"><div class="gb"><i id="enbar"></i></div><span id="ent">50 / 100</span></div>
  <div class="powers" id="powers">
   <button data-p="capture" class="wide"><b>Capture a moon</b><em>50</em><span>Lasso a passing asteroid into orbit. Up to three moons, and small ones may spiral in and become a ring.</span></button>
-  <button data-p="guide" class="wide"><b>Guide them</b><em>40</em><span>Only during a young civilization. Makes them likelier to reach the stars or stay, and much less likely to wreck themselves.</span></button>
+  <button data-p="guide" class="wide"><b>Guide them</b><em>40</em><span>For a young civilization: better odds of reaching the stars or staying, much less risk of wrecking themselves. Under alien occupation: stirs up rebellion.</span></button>
   <button data-p="comet"><b>Comet</b><em>30</em><span>Adds water and the raw stuff of life</span></button>
   <button data-p="spark"><b>Spark life</b><em>45</em><span>Starts life, or speeds the next leap</span></button>
   <button data-p="volcano"><b>Supervolcano</b><em>25</em><span>Floods the air with CO₂ and warms</span></button>
@@ -523,6 +528,7 @@ function life(S,dt){const T=S.t,Tc=S.T,since=T-S.stageAt[S.stage];
    else if(o==='fell'){S.bio*=0.5;S.ext++;note(S,'disaster',`After ${yrs} million years the ${S.species} wreck their world with war and heat. Half of all species go with them.`,'Collapse')}
    else note(S,'life',`After ${yrs} million years the ${S.species} slowly dwindle, content and few, until no one is left. Forests swallow their cities.`,'They faded');
    S.civ=null;S.stage=7;S.stageAt[7]=T}}
+ if(S.civ&&S.civ.kind==='occupied')occupation(S,dt);
  if(S.civ&&S.civ.kind==='stay'){const c=S.civ;
   if(S.T>24&&S.co2>0.00025)S.co2*=0.97;if(S.T<12)S.co2*=1.06;
   if(S.T<5&&T-c.mv>60){c.mv=T;S.d/=1.02;note(S,'life',`The ${S.species} nudge ${S.name} 2% closer to its star to fight off the cold.`)}
@@ -541,7 +547,7 @@ function events(S,dt){const t=S.t,dz=S.dis||1;
 
  if(!S.flags.lhb&&t>480&&t<700&&rnd(S)<dt*0.01){S.flags.lhb=1;note(S,'disaster','A swarm of asteroids pummels the young planet. Craters pockmark every continent.','Heavy bombardment');for(let i=0;i<9;i++)S.spots.push({p:unit(S),r:0.04+rnd(S)*0.07,k:'crater',t0:t,life:300});S.fx.push({k:'hit',big:1})}
  if(t>200&&rnd(S)<dt*dz*(0.0035+0.02*Math.exp(-t/350))){const size=Math.round(4+rnd(S)*16);
-  if(S.stage>=9){S.defl++;note(S,'you',`A ${size} km asteroid heads for ${S.name}. The ${S.species} knock it off course themselves.`,'Deflected')}
+  if(S.stage>=9){S.defl++;note(S,'you',S.civ&&S.civ.kind==='occupied'?`A ${size} km asteroid heads for ${S.name}. The occupying ${S.civ.by} swat it aside.`:`A ${size} km asteroid heads for ${S.name}. The ${S.species} knock it off course themselves.`,'Deflected')}
   else if(S.stage>=4)S.pending={size};else impact(S,size)}
  if(t>300&&rnd(S)<dt*dz*0.0035*Math.sqrt(S.heatRel))lip(S,0);
  if(S.stage>=5&&rnd(S)<dt*dz/3500){const f=0.35+rnd(S)*0.3;S.oz=(S.oz??1)*0.15;S.ozHole=true;S.bio*=1-f;S.ext++;note(S,'disaster',`A nearby star collapses and a gamma-ray burst strips away the ozone. ${Math.round(f*100)}% of species die.`,'Gamma-ray burst')}
@@ -558,7 +564,7 @@ function events(S,dt){const t=S.t,dz=S.dis||1;
   if(t>30&&rnd(S)<dt*0.02*act){const shield=S.field&&S.P>0.03;S.fx.push({k:'cme',a:shield?1:0});const loss=0.012*(1-(S.fieldStr||0))**2;
    if(loss>0.0005){S.n2*=1-loss;S.co2*=1-loss;S.waterInv*=1-loss*0.6;if(loss>0.004&&rnd(S)<0.3)note(S,'star','A coronal mass ejection slams into the poorly shielded planet and blasts away some of its air.')}
    else if(shield&&S.stage>=1&&rnd(S)<0.04)note(S,'star','A coronal mass ejection hits. The magnetic field holds, and auroras ripple across the night sky.')}
-  if(S.civ&&rnd(S)<dt*0.004*(0.5+act)){S.flags.carr=1;S.fx.push({k:'cme',a:S.field?1:0});
+  if(S.civ&&S.civ.kind!=='occupied'&&rnd(S)<dt*0.004*(0.5+act)){S.flags.carr=1;S.fx.push({k:'cme',a:S.field?1:0});
    if(S.civ.kind==='stay')note(S,'star',`A monster solar storm hits. The ${S.species} hardened their grids long ago, and their cities stay lit.`,'Solar storm');
    else{const w=S.civ.w||(S.civ.w={stars:.5,fell:.5,stay:0,fade:0});w.fell+=0.25;note(S,'star',`A monster solar storm fries the ${S.species}'s power grids. Cities go dark for years and tempers run hot.`,'Solar storm')}}}
  S.spots=S.spots.filter(s=>t-s.t0<s.life);if(S.spots.length>34)S.spots.splice(0,S.spots.length-34)}
@@ -568,6 +574,7 @@ function events(S,dt){const t=S.t,dz=S.dis||1;
 function rndA(S){let t=(S.arng=((S.arng|0)+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
 function aliens(S,dt){const v=S.vis??1;if(!v||S.t<800||S.over||S.pending)return;if(rndA(S)>=dt*v/1800)return;
  const nm=nameGen(()=>rndA(S),['ri','ax','un','eth','yl','ar']),t=S.t;S.visits=(S.visits||0)+1;S.fx.push({k:'ship'});
+ if(S.civ&&S.civ.kind==='occupied'){const c=S.civ;if(S.civs.includes('stars')&&!S.flags.home&&rndA(S)<0.6){S.flags.home=1;S.flags.free=1;S.civ={t0:t,dur:20+rndA(S)*50,trait:'battle-hardened',w:{stars:.45,fell:.2,stay:.25,fade:.1},kind:'young',scars:1};note(S,'alien',`Warships arrive. The descendants of an old starfaring people have come home, and they drive the ${c.by} off ${S.name}.`,'Liberation')}else note(S,'alien',`A ship of the ${nm} sees the ${c.by} flag over ${S.name} and turns away.`);return}
  if(S.civs.includes('stars')&&!S.flags.home&&rndA(S)<0.5){S.flags.home=1;const anc=S.species||'old ones';
   if(S.stage<4&&S.ocean>0.05&&S.T>0&&S.T<40){S.stage=4;S.stageAt[4]=t;S.maxStage=Math.max(S.maxStage,4);if(S.lifeStart<0)S.lifeStart=t;S.lifeEnd=-1;S.bio=Math.max(S.bio,3e4);S.o2=Math.max(S.o2,0.4);S.o2sink=0;S.nudge=t+300;
    note(S,'alien',`Ships return. The descendants of the ${anc} have come home, and they reseed ${S.name}'s seas from their ancient gene vaults.`,'Welcome home')}
@@ -580,6 +587,7 @@ function aliens(S,dt){const v=S.vis??1;if(!v||S.t<800||S.over||S.pending)return;
 function resolveA(S,welcome){const p=S.pendingA;if(!p)return;S.pendingA=null;const nm=p.nm,t=S.t,r=rndA(S);
  if(!welcome&&S.energy>=20){S.energy-=20;S.used++;note(S,'you',`You wrap ${S.name} in a veil of static. The ${nm} ship lingers, then moves on.`,'Turned away');return}
  if(S.civ){const c=S.civ;
+  if(c.kind==='stay'?r>=0.7:r>=0.9){S.pendingI={nm};S.fx.push({k:'shipc',c:1});note(S,'alien',`First contact goes wrong. The ${nm} came to conquer, and their fleet is closing on ${S.name}.`,'Invasion');return}
   if(c.kind==='stay'){if(r<0.7){S.energy=Math.min(100,S.energy+40);note(S,'alien',`First contact. The ${nm} and the ${S.species} trade knowledge for a thousand years and part as friends.`,'First contact')}
    else{S.bio*=0.6;S.ext++;S.fx.push({k:'shipc',c:1});note(S,'alien',`First contact goes badly. The ${nm} came to conquer, and the ${S.species} drive them off at a terrible price.`,'War in the sky')}}
   else{const w=c.w||(c.w={stars:.5,fell:.5,stay:0,fade:0});
@@ -624,8 +632,25 @@ function moonLife(S,dt){const t=S.t;
  else{S.wob=clamp((S.wob||0)*Math.exp(-dt/60)+(rnd(S)-0.5)*dt*1.4,-9,9);if(Math.abs(S.wob)>6&&t-(S.wobT||-999)>600&&S.oceanSince>=0){S.wobT=t;note(S,'world',`With no big moon to steady it, ${S.name}'s tilt lurches and the climate swings ${S.wob>0?'warmer':'colder'}.`)}}
  if(S.moon&&S.day<1000){const d0=S.day,b=S.moons.find(m=>m.k==='big');S.day=Math.min(1000,S.day*Math.exp(dt*0.00012));for(const h of[36,48,72,100])if(d0<h&&S.day>=h&&S.oceanSince>=0)note(S,'world',`Tides from ${b?b.n:'the moon'} have slowly braked ${S.name}'s spin. A day now lasts ${h} hours.`)}}
 
+
+/* ---------- invasions and occupation ---------- */
+function defOdds(S){const c=S.civ;if(!c)return 0;return clamp((c.kind==='stay'?0.8:0.6)-0.13*(c.scars||0),0.1,0.95)}
+function resolveI(S,rally){const p=S.pendingI;if(!p)return;S.pendingI=null;const c=S.civ;if(!c)return;const nm=p.nm;let o=defOdds(S);
+ if(rally&&S.energy>=30){S.energy-=30;S.used++;o=Math.min(0.97,o+0.25);note(S,'you',`You rally the ${S.species}. Storms batter the invaders' landing sites and the defenders fight like never before.`)}
+ if(rndA(S)<o){c.scars=(c.scars||0)+1;S.bio*=0.75;note(S,'alien',`The ${S.species} drive off the ${nm} at a terrible price. Their cities burn, but they are still free.`,'Invasion repelled')}
+ else{const plan=['mine','terraform','zoo'][Math.floor(rndA(S)*3)],pref=plan==='terraform'?(rndA(S)<0.5?45:-4):null;S.occs=(S.occs||0)+1;S.flags.occ=1;
+  S.civ={kind:'occupied',by:nm,t0:S.t,dur:60+rndA(S)*240,plan,pref,reb:0.4,ys:c.st||c.t0};
+  note(S,'alien',`The ${S.species} fall. The ${nm} occupy ${S.name}`+(plan==='mine'?' and start strip-mining its crust.':plan==='terraform'?` and start reshaping its climate to suit themselves, ${pref>0?'much hotter':'much colder'} than the natives can stand.`:' and keep it as a nature reserve, with the natives on display.'),'Conquered')}}
+function occupation(S,dt){const c=S.civ,T=S.t;
+ if(c.plan==='mine'){S.bio*=Math.exp(-dt/500);if(rnd(S)<dt/40)S.spots.push({p:landPoint(S),r:0.05,k:'lava',t0:T,life:20})}
+ else if(c.plan==='terraform'){S.co2=clamp(S.co2*(S.T<c.pref?1.03:0.97),0.0001,5)}
+ if(T-c.t0>c.dur){const r=rnd(S);
+  if(r<c.reb){S.flags.free=1;S.civ={t0:T,dur:20+rnd(S)*50,trait:'battle-hardened',w:{stars:.35,fell:.3,stay:.25,fade:.1},kind:'young',scars:1};note(S,'life',`The ${S.species} rise up and drive the ${c.by} off ${S.name}. Their cities light up again.`,'Liberation')}
+  else if(r<c.reb+0.35){S.civs.push('conq');S.civ=null;S.stage=8;S.stageAt[8]=T;note(S,'alien',`The ${c.by} finish what they came for and leave. The ${S.species} are free again, but their cities are gone.`,'The occupiers leave')}
+  else{S.civs.push('conq');S.civ=null;S.stage=7;S.stageAt[7]=T;S.bio*=0.6;S.ext++;note(S,'disaster',`Under the ${c.by}, the ${S.species} dwindle generation by generation until none are left.`,'The natives are gone')}}}
+
 /* ---------- main step ---------- */
-function step(S,dt){if(S.over||S.pending||S.pendingA)return;
+function step(S,dt){if(S.over||S.pending||S.pendingA||S.pendingI)return;
  S.t+=dt;const t=S.t,M=S.M,st=star(S);S.L=st.L;S.phase=st.ph;
  S.energy=Math.min(100,S.energy+dt*0.1);
  S.remelt*=Math.exp(-dt/10);S.Tint=2000*Math.exp(-t/9)+S.remelt;
@@ -681,10 +706,10 @@ function canUse(S,k){const P=POWERS[k];if(S.over)return'The story is over';const
  if(k==='spark'&&S.stage===0&&!(S.ocean>0.05&&S.T>0&&S.T<95))return'Needs liquid oceans first';
  if(k==='spark'&&S.stage>=9)return'Evolution has done its work';
  if(k==='bloom'&&S.ocean<0.02)return'Needs an ocean';return''}
-function needs(S,k){if(k==='capture'){if(S.locked)return'Tidally locked worlds cannot keep moons';if((S.moons||[]).length>=3)return'The sky already has three moons'}if(k==='guide'&&!(S.civ&&(S.civ.kind||'young')==='young'))return'Needs a young civilization';return''}
+function needs(S,k){if(k==='guide'&&S.civ&&S.civ.kind==='occupied')return'';if(k==='capture'){if(S.locked)return'Tidally locked worlds cannot keep moons';if((S.moons||[]).length>=3)return'The sky already has three moons'}if(k==='guide'&&!(S.civ&&(S.civ.kind||'young')==='young'))return'Needs a young civilization';return''}
 function power(S,k,tp){const why=canUse(S,k);if(why)return why;S.energy-=POWERS[k].c;S.used++;const t=S.t;
  switch(k){
-  case'guide':{const c=S.civ,w=c.w||(c.w={stars:.5,fell:.5,stay:0,fade:0});w.fell*=0.45;w.stars+=0.12;w.stay+=0.06;c.dur+=10;note(S,'you',`You whisper to the dreamers among the ${S.species}. They grow a little wiser, and less likely to destroy themselves.`)}break;
+  case'guide':if(S.civ.kind==='occupied'){const c=S.civ;c.reb=Math.min(0.9,c.reb+0.2);c.dur*=0.8;note(S,'you',`You whisper of freedom to the ${S.species}. Rebellion stirs under the ${c.by}.`);break}{const c=S.civ,w=c.w||(c.w={stars:.5,fell:.5,stay:0,fade:0});w.fell*=0.45;w.stars+=0.12;w.stay+=0.06;c.dur+=10;note(S,'you',`You whisper to the dreamers among the ${S.species}. They grow a little wiser, and less likely to destroy themselves.`)}break;
   case'comet':{const cp=tp||unit(S);S.waterInv+=0.12;S.pans=t+120;if(!tp)S.fx.push({k:'hit',big:1});S.spots.push({p:cp,r:0.07,k:'crater',t0:t,life:150});S.spots.push({p:cp,r:0.05,k:'glow',t0:t,life:5})}
    if(S.stage>=4){S.bio*=0.9;note(S,'you','You steer an icy comet into the planet. Fresh water and organics rain down, at the cost of 10% of species.')}else note(S,'you','You steer an icy comet into the planet. Fresh water and organic molecules rain down.');break;
   case'spark':if(S.stage===0){advance(S,1);note(S,'you','You seeded the oceans with the spark of life.')}else{S.nudge=t+80;note(S,'you','You nudged evolution. For the next 80 million years the next leap comes far sooner.')}break;
@@ -705,13 +730,13 @@ function era(S){const st=star(S);
  if(S.runaway)return'Boiling seas';
  if(S.waterInv<0.02)return S.co2>5?'Venus-like hell':'Dead desert';
  if(S.snow)return'Snowball';
- if(S.civ)return S.civ.kind==='stay'?'Age of stewards':'Civilization';
+ if(S.civ)return S.civ.kind==='occupied'?'Occupied by the '+S.civ.by:S.civ.kind==='stay'?'Age of stewards':'Civilization';
  if(S.stage===0)return S.lifeStart>=0?'Dead seas':'Lifeless seas';
  return['','Age of microbes',S.o2sink>0?'Age of microbes':'Oxygen age','Age of complex cells','Age of seaweed','Age of animals','The greening','Age of giants','Age of minds','Civilization'][S.stage]}
-function odds(S){const c=S.civ;if(!c)return'';if(c.kind==='stay')return`The ${S.species} are tending ${S.name} as its stewards.`;const w=c.w||{stars:.5,fell:.5,stay:0,fade:0},tot=w.stars+w.fell+w.stay+w.fade;
+function odds(S){const c=S.civ;if(!c)return'';if(c.kind==='occupied')return`The ${S.species} live under ${c.by} occupation. The ${c.by} are ${c.plan==='mine'?'strip-mining the planet':c.plan==='terraform'?'reshaping the climate to suit themselves':'keeping it as a nature reserve'}. Odds of a successful uprising: ${Math.round(c.reb*100)}%.`;if(c.kind==='stay')return`The ${S.species} are tending ${S.name} as its stewards.`;const w=c.w||{stars:.5,fell:.5,stay:0,fade:0},tot=w.stars+w.fell+w.stay+w.fade;
  return`The ${S.species} are ${c.trait||'a mystery'}. Their odds: `+['stars','stay','fell','fade'].filter(k=>w[k]>0).map(k=>`${FATE[k]} ${Math.round(w[k]/tot*100)}%`).join(', ')+'.'}
 function hint(S){const n=S.stage+1;if(n>9)return odds(S);return`Next: ${STAGES[n][0].toLowerCase()}. Needs ${NEED[n]}.`+(S.nudge>S.t?' Evolution is nudged.':'')}
-return{resolveA,rs,odds,STARS,SIZES,WATERS,STAGES,POWERS,TW,TH,create,step,star,makeWorld,heights,sea,power,canUse,resolve,era,hint,nameGen,clamp}
+return{resolveI,defOdds,resolveA,rs,odds,STARS,SIZES,WATERS,STAGES,POWERS,TW,TH,create,step,star,makeWorld,heights,sea,power,canUse,resolve,era,hint,nameGen,clamp}
 })();
 /*SIM-END*/
 
@@ -782,7 +807,7 @@ function sky(){const P=S.P,T=S.T,r={cover:0,c:[255,255,255],atm:null,as:0,haze:0
  return r}
 
 function renderPlanet(sk,st){
- const nD=W.nD,tex=TEX,em=EM,ct=CITY,nC=W.nC,lck=S.locked,WX=W.X,WY=W.Y,WZ=W.Z,sv=lck?LOCKSPIN:spin,so=((sv%1)+1)%1,co=(((sv*1.12+cdrift)%1)+1)%1;
+ const occ=S.civ&&S.civ.kind==='occupied',cR=occ?170:255,cG=occ?130:196,cB=occ?255:110,nD=W.nD,tex=TEX,em=EM,ct=CITY,nC=W.nC,lck=S.locked,WX=W.X,WY=W.Y,WZ=W.Z,sv=lck?LOCKSPIN:spin,so=((sv%1)+1)%1,co=(((sv*1.12+cdrift)%1)+1)%1;
  const lc=starCol(st.teff),lk=clamp(0.3+0.7*Math.pow(S.flux,0.3),st.ph==='dwarf'?0.1:0.22,1.3),lr=lk*lc[0]/255,lg=lk*lc[1]/255,lb=lk*lc[2]/255;
  const cth=1-sk.cover,cmax=sk.cover>0.9?0.95:0.85,[ccr,ccg,ccb]=sk.c,hz=sk.haze,at=sk.atm,atA=at?sk.as*0.9:0;
  for(let i=0;i<PN;i++){const row=pRow[i];let c=((pLon[i]+so)*TW)|0;if(c>=TW)c-=TW;const k=row+c,k3=k*3;
@@ -791,7 +816,7 @@ function renderPlanet(sk,st){
   if(hz>0){r+=(205-r)*hz;g+=(135-g)*hz;b+=(75-b)*hz}
   const s=pSh[i];r*=s*lr;g*=s*lg;b*=s*lb;
   r+=em[k3];g+=em[k3+1];b+=em[k3+2];
-  if(ct[k]){const q=(pNi[i]-0.35)*1.5;if(q>0){r+=255*q;g+=196*q;b+=110*q}}
+  if(ct[k]){const q=(pNi[i]-0.35)*1.5;if(q>0){r+=cR*q;g+=cG*q;b+=cB*q}}
   if(aur>0.01){const L=pAL[i];if(L>0.7&&L<1.45){const bnd=Math.sin((L-0.7)/0.75*Math.PI),nf=Math.min(1,pNi[i]*1.5+0.12),q=1.5*aur*bnd*nf*(0.3+0.7*nD[k]);r+=50*q;g+=255*q;b+=140*q;if(L>1.12){r+=120*q;b+=130*q}}}
   if(atA>0){const m=pRim[i]*atA*0.55*(0.15+s);r+=at[0]*m;g+=at[1]*m;b+=at[2]*m}
   const o=pIdx[i];ID[o]=r;ID[o+1]=g;ID[o+2]=b;ID[o+3]=pA[i]}
@@ -880,7 +905,7 @@ function ui(){if(!S)return;const[a,u]=ageTxt(S.t);$('age').textContent=a;$('ageu
  setBar('ice',S.ice,Math.round(S.ice*100)+'%');
  setBar('bio',S.bio>0?Math.log10(S.bio)/7.1:0,S.bio<1?'None':fmtN(S.bio));
  setBar('sun',S.flux/2,S.flux>=10?Math.round(S.flux).toLocaleString()+'×':Math.round(S.flux*100)+'%');
- $('stage').textContent=S.stage?SIM.STAGES[S.stage][0]:(S.lifeStart>=0?'Extinct':'No life yet');$('stage').style.color=S.stage?'':'var(--mut)';
+ $('stage').textContent=S.civ&&S.civ.kind==='occupied'?'Occupied civilization':S.stage?SIM.STAGES[S.stage][0]:(S.lifeStart>=0?'Extinct':'No life yet');$('stage').style.color=S.stage?'':'var(--mut)';
  [...$('pips').children].forEach((p,i)=>{const n=i+1;p.className=n<=S.stage?'on'+(n===S.stage?' cur':''):n<=S.maxStage?'was':''});
  $('hint').textContent=S.over?'':SIM.hint(S)+tnote;
  $('enbar').style.width=S.energy+'%';$('ent').textContent=Math.floor(S.energy)+' / 100';
@@ -900,7 +925,7 @@ function ending(){endShown=true;const life=S.lifeStart>=0,ls=S.lifeStart/1000,le
  if(S.cause==='engulfed')ep=`${S.name} ended inside its own star.`;else if(S.cause==='longrun')ep=`${S.name} still circles its red dwarf, which will burn for a trillion years more.`;else ep=`${S.name} ends as a cold cinder around a white dwarf.`;
  ep+=' '+(stay?`The ${S.species} tended it for as long as they could.`:star?`Somewhere out there, the ${S.species} still remember it.`:S.maxStage>=8?'Minds bloomed here, briefly, and then went out.':S.maxStage>=5?'It was a world of animals that never learned to look up.':S.maxStage>=1?'Only microbes ever knew this world.':'Nothing ever lived here. It was beautiful anyway.');
  $('epi').textContent=ep;$('ecode').textContent=S.code||'';if(!S.famed){S.famed=1;saveFame()}
- const rows=[[(S.t/1000).toFixed(1)+' bn yrs','Lifetime'],[life?(le-ls).toFixed(1)+' bn yrs':'Never','Life lasted'],[SIM.STAGES[S.maxStage][0],'Highest life'],[S.peakBio>=1?fmtN(S.peakBio):'0','Peak species'],[S.ext+'','Mass extinctions'],[S.supers+'','Supercontinents'],[S.snows+'','Snowball freezes'],[S.civs.length+'','Civilizations'+(S.civs.length?' ('+[['stars','left'],['stay','stayed'],['fell','fell'],['fade','faded']].map(([k,l])=>{const n=S.civs.filter(c=>c===k).length;return n?n+' '+l:''}).filter(Boolean).join(', ')+')':'')],[S.defl+'','Asteroids deflected'],[(S.visits||0)+'','Alien visits'],[(S.moons||[]).length+(S.rings?' · '+S.rings+' ring'+(S.rings>1?'s':''):''),'Moons at the end'],[S.used+'','Powers used']];
+ const rows=[[(S.t/1000).toFixed(1)+' bn yrs','Lifetime'],[life?(le-ls).toFixed(1)+' bn yrs':'Never','Life lasted'],[SIM.STAGES[S.maxStage][0],'Highest life'],[S.peakBio>=1?fmtN(S.peakBio):'0','Peak species'],[S.ext+'','Mass extinctions'],[S.supers+'','Supercontinents'],[S.snows+'','Snowball freezes'],[S.civs.length+'','Civilizations'+(S.civs.length?' ('+[['stars','left'],['stay','stayed'],['fell','fell'],['fade','faded'],['conq','conquered']].map(([k,l])=>{const n=S.civs.filter(c=>c===k).length;return n?n+' '+l:''}).filter(Boolean).join(', ')+')':'')],[S.defl+'','Asteroids deflected'],[(S.visits||0)+'','Alien visits'],[(S.moons||[]).length+(S.rings?' · '+S.rings+' ring'+(S.rings>1?'s':''):''),'Moons at the end'],[S.used+'','Powers used']];
  const sm=$('sum');sm.textContent='';for(const[b,s]of rows){const d=document.createElement('div'),x=document.createElement('b'),y=document.createElement('span');x.textContent=b;y.textContent=s;d.append(x,y);sm.append(d)}
  $('end').hidden=false}
 
@@ -908,10 +933,11 @@ function ending(){endShown=true;const life=S.lifeStart>=0,ls=S.lifeStart/1000,le
 function build(){SIM.heights(S,W);SIM.sea(S,W);colorize();builtT=S.t}
 function frame(now){const dt=Math.min(0.1,(now-last)/1000);last=now;
  if(S){
-  if(running&&!S.pending&&!S.pendingA&&!S.over){acc+=dt*SPEEDS[spd]*(S.t<160?0.3:1);let n=0;while(acc>=1&&n<300){SIM.step(S,1);acc-=1;n++;if(S.pending||S.over)break}if(n>=300)acc=0}
+  if(running&&!S.pending&&!S.pendingA&&!S.pendingI&&!S.over){acc+=dt*SPEEDS[spd]*(S.t<160?0.3:1);let n=0;while(acc>=1&&n<300){SIM.step(S,1);acc-=1;n++;if(S.pending||S.over)break}if(n>=300)acc=0}
   if(S.t!==builtT&&now-lastBuild>130){lastBuild=now;build()}
   while(S.toasts.length)toast(S.toasts.shift());
   while(S.fx.length)fxRun(S.fx.shift());
+  if(S.pendingI&&$('isheet').hidden&&$('asheet').hidden&&$('sheet').hidden){const o=SIM.defOdds(S);$('isheetm').textContent=`The ${S.pendingI.nm} fleet is attacking the ${S.species}. Defenders' odds: ${Math.round(o*100)}%, or ${Math.round(Math.min(0.97,o+0.25)*100)}% if you rally them.`+(S.civ&&S.civ.scars?` Each war they survive leaves them weaker.`:'');$('irally').disabled=S.energy<30;$('isheet').hidden=false;sndChime(3);$('irally').focus({preventScroll:true})}
   if(S.pendingA&&$('asheet').hidden&&$('sheet').hidden){$('asheetm').textContent=S.civ?`A ship of the ${S.pendingA.nm} has entered orbit. The ${S.species} are staring at the sky. Nobody knows what the visitors want.`:`A ship of the ${S.pendingA.nm} has entered orbit above ${S.name}. Nobody knows what they want.`;$('aaway').disabled=S.energy<20;$('asheet').hidden=false;sndChime(3);$('awel').focus({preventScroll:true})}
   if(S.pending&&$('sheet').hidden){$('sheetm').textContent=`A ${S.pending.size} km asteroid is on a collision course with ${S.name}. Life here has a lot to lose.`;$('sheet').hidden=false;$('defl').disabled=S.energy<35;$('defl').focus({preventScroll:true})}
   if(S.over&&!endShown&&!endQ){endQ=true;setTimeout(()=>{endQ=false;if(S&&S.over&&!endShown)ending()},1400)}
@@ -940,12 +966,14 @@ function setOpts(){for(const g of document.querySelectorAll('.opts'))for(const x
 $('orb').oninput=orbLabel;
 $('rand').onclick=()=>{const p=a=>a[Math.floor(Math.random()*a.length)];opt.star=p(['K','G','G','G','F','M']);opt.size=p(['S','E','E','L']);opt.water=p(['D','M','M','O']);opt.day=p(['6','24','24','100','1000']);opt.moons=p(['A','A','O','B','M']);$('orb').value=(0.88+Math.random()*0.38).toFixed(2);$('nm').value=rname();setOpts();orbLabel()};
 function openSetup(){running=false;$('nm').value=rname();pendingSeed=null;$('seedin').value='';$('seedmsg').textContent='';renderFame();renderAch();$('tap').hidden=true;$('back').hidden=!S||S.over;$('setup').hidden=false;$('nm').focus({preventScroll:true})}
-function begin(state){S=state;if(!S.moons){S.moons=S.moon?[{n:'Luna',k:'big',r:1,a:1.78,ph:0,dec:false,unst:false,c:0}]:[];S.moonMode=S.moonMode||'A'}if(S.day0==null)S.day0=S.day||24;if(S.oz==null)S.oz=1-Math.exp(-S.o2/0.06);S.vis=S.vis??1;S.visits=S.visits||0;if(S.arng==null)S.arng=(S.seed^0x5bd1e995)|0;$('asheet').hidden=true;S.hist=S.hist||[];S.dis=S.dis||1;S.pdefl=S.pdefl||0;S.day=S.day||24;S.code=S.code||codeOf(S);$('code').textContent=S.code;$('dayl').textContent=S.locked?'forever on one side':S.day>=1000?'about 40 Earth days':S.day+' hours';$('tap').hidden=true;W=SIM.makeWorld(S.seed);TEX=new Uint8ClampedArray(TW*TH*3);EM=new Uint8ClampedArray(TW*TH*3);CITY=new Uint8Array(TW*TH);
+function begin(state){S=state;$('isheet').hidden=true;if(!S.moons){S.moons=S.moon?[{n:'Luna',k:'big',r:1,a:1.78,ph:0,dec:false,unst:false,c:0}]:[];S.moonMode=S.moonMode||'A'}if(S.day0==null)S.day0=S.day||24;if(S.oz==null)S.oz=1-Math.exp(-S.o2/0.06);S.vis=S.vis??1;S.visits=S.visits||0;if(S.arng==null)S.arng=(S.seed^0x5bd1e995)|0;$('asheet').hidden=true;S.hist=S.hist||[];S.dis=S.dis||1;S.pdefl=S.pdefl||0;S.day=S.day||24;S.code=S.code||codeOf(S);$('code').textContent=S.code;$('dayl').textContent=S.locked?'forever on one side':S.day>=1000?'about 40 Earth days':S.day+' hours';$('tap').hidden=true;W=SIM.makeWorld(S.seed);TEX=new Uint8ClampedArray(TW*TH*3);EM=new Uint8ClampedArray(TW*TH*3);CITY=new Uint8Array(TW*TH);
  endShown=false;logSig='';$('end').hidden=true;$('sheet').hidden=true;$('toasts').textContent='';build();running=true;acc=0;ui();
 }
 $('go').onclick=()=>{$('go').textContent='Forming…';$('go').disabled=true;
  setTimeout(()=>{const seed=pendingSeed!=null?pendingSeed:(Math.random()*2147483647)|0;pendingSeed=null;begin(SIM.create({name:($('nm').value.trim()||rname()).slice(0,18),star:opt.star,size:opt.size,water:opt.water,orbit:+$('orb').value,dis:+opt.dis,day:+opt.day,vis:+opt.vis,moons:opt.moons,seed}));$('setup').hidden=true;$('go').textContent='Form the planet';$('go').disabled=false},30)};
 
+$('irally').onclick=()=>{SIM.resolveI(S,true);$('isheet').hidden=true;ui()};
+$('ialone').onclick=()=>{SIM.resolveI(S,false);$('isheet').hidden=true;ui()};
 $('awel').onclick=()=>{SIM.resolveA(S,true);$('asheet').hidden=true;ui()};
 $('aaway').onclick=()=>{SIM.resolveA(S,false);$('asheet').hidden=true;ui()};
 $('vis').onclick=e=>{const b=e.target.closest('button');if(!b||!S)return;S.vis=+b.dataset.v;ui()};
@@ -1052,6 +1080,8 @@ const ACH=[
  ['storm','Sky on fire','A civilization gets hit by a monster solar storm',s=>!!s.flags.carr],
  ['ring','Lord of the rings','A moon breaks apart into a ring',s=>(s.rings||0)>0],
  ['crowd','Crowded sky','Three moons at once',s=>(s.moons||[]).length>=3],
+ ['occ','Under new management','Aliens conquer your civilization',s=>!!s.flags.occ],
+ ['free','Liberation day','A civilization throws off alien occupation',s=>!!s.flags.free],
  ['rough','Rough neighborhood','Life lives through 10 mass extinctions',s=>s.ext>=10&&s.stage>0]];
 let ACHD=LS.get('planetsim.ach',{});if(!ACHD||typeof ACHD!=='object')ACHD={};
 function checkAch(){if(!S)return;for(const[id,n,d,f]of ACH){if(ACHD[id])continue;let ok=false;try{ok=f(S)}catch(e){}
