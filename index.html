@@ -70,6 +70,12 @@ button:disabled{opacity:.42;cursor:not-allowed}
 .toast strong{display:block;font-family:Unbounded,Outfit,sans-serif;font-size:15px;margin-bottom:2px}
 .toast p{font-size:14px;color:#cfd3dc}
 @media(max-width:600px){.toast{padding:8px 12px}.toast p{font-size:13px;line-height:1.35}}
+.sub2{font-size:14px;margin:16px 0 8px;color:var(--ink)}
+.dips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.dips button{display:grid;gap:3px;text-align:left;padding:8px 10px}.dips small{color:var(--mut);font-size:12px;line-height:1.25}
+.wrow{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}.wrow:first-child{border-top:0}
+.wrow div{min-width:0}.wrow b{display:block}.wrow small{color:var(--mut);font-size:13px;line-height:1.3;display:block}.wrow .ws{flex:none;font-size:14px;color:var(--mut);text-align:right}.wrow .ws.ok{color:var(--life);font-weight:600}.wrow button{flex:none;min-height:36px;padding:6px 14px}
+.wbar{height:5px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}.wbar i{display:block;height:100%;background:var(--acc);width:0}
+@media(max-width:420px){.dips{grid-template-columns:minmax(0,1fr)}}
 .cvres{border-left:3px solid var(--sea);padding:2px 0 2px 12px}.cvres.bad{border-color:var(--acc)}.cvres strong{display:block;margin-bottom:4px}.cvres p{margin:0 0 4px}
 .k-life strong{color:var(--life)}.k-disaster strong{color:var(--acc)}.k-world strong{color:var(--sand)}.k-star strong{color:#ffe2b8}.k-you strong{color:var(--sea)}.k-alien strong{color:#b9a2ff}
 @keyframes pop{from{opacity:0;transform:translateY(10px)}}
@@ -240,13 +246,23 @@ button:disabled{opacity:.42;cursor:not-allowed}
  <h2 class="lab">How they're doing</h2>
  <div class="gauges">
   <div class="g"><div class="gh">Population<b id="v-cpop">–</b></div><div class="gb"><i id="b-cpop" style="background:var(--life)"></i></div></div>
-  <div class="g"><div class="gh">Next age<b id="v-ctech">–</b></div><div class="gb"><i id="b-ctech" style="background:#9fcbff"></i></div></div>
+  <div class="g"><div class="gh">Technology<b id="v-ctech">–</b></div><div class="gb"><i id="b-ctech" style="background:#9fcbff"></i></div></div>
   <div class="g"><div class="gh">Harmony<b id="v-char">–</b></div><div class="gb"><i id="b-char"></i></div></div>
   <div class="g"><div class="gh">Ecology<b id="v-ceco">–</b></div><div class="gb"><i id="b-ceco"></i></div></div>
   <div class="g"><div class="gh">Security<b id="v-csec">–</b></div><div class="gb"><i id="b-csec" style="background:#cfd3dc"></i></div></div>
   <div class="g"><div class="gh">Climate<b id="v-cclim">–</b></div><div class="gb"><i id="b-cclim"></i></div></div>
  </div>
  <p class="hint" style="margin-top:10px">If harmony or ecology hits zero, the civilization collapses. Watch the planet's air temperature too: past 33 °C or below 0 °C the species dies.</p>
+</section>
+<section id="cvworld" hidden>
+ <h2 class="lab">The world</h2>
+ <div id="cvnat">
+  <div class="g wide"><div class="gh">World tension<b id="v-cten">–</b></div><div class="gb"><i id="b-cten"></i></div></div>
+  <p class="hint" id="cvnatn" style="margin-top:8px"></p>
+  <div class="dips" id="cvdip"></div>
+  <p class="hint" id="cvdipw" style="margin-top:6px"></p>
+ </div>
+ <div class="sets" id="cvfacts" style="margin-top:10px"></div>
 </section>
 <section id="cvpri">
  <h2 class="lab">Priorities</h2>
@@ -256,7 +272,15 @@ button:disabled{opacity:.42;cursor:not-allowed}
   <div><label for="sl-nat">Nature <output id="o-nat">25%</output></label><input type="range" id="sl-nat" min="0" max="100" value="25"><small>Protects ecology and cuts emissions. Slows growth.</small></div>
   <div><label for="sl-def">Defense <output id="o-def">25%</output></label><input type="range" id="sl-def" min="0" max="100" value="25"><small>Security against invaders and disasters. Breeds paranoia, which costs harmony.</small></div>
  </div>
+ <h3 class="sub2">Research focus</h3>
+ <div class="chips" id="cvfoc"><button data-f="" aria-pressed="true">None</button><button data-f="energy" aria-pressed="false">Energy</button><button data-f="medicine" aria-pressed="false">Medicine</button><button data-f="space" aria-pressed="false">Space</button><button data-f="defense" aria-pressed="false">Defense</button></div>
+ <p class="hint" id="cvfocd" style="margin-top:8px"></p>
  <p class="hint" style="margin-top:10px">At 1× about 60 years pass every second. The planet crawls along underneath.</p>
+</section>
+<section id="cvwon">
+ <h2 class="lab">Wonders</h2>
+ <p class="hint">Build one at a time. Progress slows while you build.</p>
+ <div class="wlist" id="cvwl"></div>
 </section>
 <section id="cvhand">
  <button id="cvback">Hand back control</button>
@@ -293,7 +317,7 @@ button:disabled{opacity:.42;cursor:not-allowed}
  <div class="row" style="margin-top:10px"><button id="copy">Copy seed code</button><button id="newp">New planet</button></div>
 </section>
 </div>
-<p class="ver">Planet simulator · version <span class="vnum" data-ver="17">17</span></p>
+<p class="ver">Planet simulator · version <span class="vnum" data-ver="19">19</span></p>
 </aside>
 </div>
 
@@ -616,7 +640,7 @@ function life(S,dt){const T=S.t,Tc=S.T,since=T-S.stageAt[S.stage];
  const C=S.civ;
  if(C&&!S.cm&&(C.kind||'young')==='young'&&T-C.t0>C.dur){const yrs=Math.round(C.dur),w=C.w||{stars:.5,fell:.5,stay:0,fade:0};let r=rnd(S)*(w.stars+w.fell+w.stay+w.fade),o='fade';
   for(const k of['stars','fell','stay','fade']){if((r-=w[k])<0){o=k;break}}
-  S.civs.push(o);
+  S.civs.push(o);if(o!=='stay'){addRuin(S,o,2);if(S.colony&&S.colony.by===S.species)S.colony=null}
   if(o==='stay'){C.kind='stay';C.mv=T;C.st=T;note(S,'life',`The ${S.species} choose to stay and tend ${S.name}. From now on they guard it from asteroids and fight to keep its climate mild.`,'Stewards')}
   else{if(o==='stars'){note(S,'life',`After ${yrs} million years the ${S.species} build ships and leave for the stars. The planet goes quiet.`,'They left');guardUp(S,false)}
    else if(o==='fell'){S.bio*=0.5;S.ext++;note(S,'disaster',`After ${yrs} million years the ${S.species} wreck their world with war and heat. Half of all species go with them.`,'Collapse')}
@@ -631,7 +655,8 @@ function life(S,dt){const T=S.t,Tc=S.T,since=T-S.stageAt[S.stage];
   if(S.phase!=='main'){note(S,'life',`As ${SN(S)} swells, the ${S.species} finally board their arks and leave. They tended ${S.name} for ${((T-c.st)/1000).toFixed(1)} billion years.`,'Farewell');S.civ=null;S.stage=7;S.stageAt[7]=T}}}
 
 /* ---------- disasters ---------- */
-function impact(S,size){const p=unit(S);S.hits++;S.spots.push({p,r:0.05+size*0.005,k:'crater',t0:S.t,life:150});S.spots.push({p,r:0.04+size*0.005,k:'glow',t0:S.t,life:8});S.fx.push({k:'hit',big:1});
+function impact(S,size){const b0=S.bio;impact0(S,size);if(wonOn(S,'vault')&&S.bio<b0)S.bio=b0-(b0-S.bio)*0.5}
+function impact0(S,size){const p=unit(S);S.hits++;S.spots.push({p,r:0.05+size*0.005,k:'crater',t0:S.t,life:150});S.spots.push({p,r:0.04+size*0.005,k:'glow',t0:S.t,life:8});S.fx.push({k:'hit',big:1});
  if(S.stage>=4){const f=clamp(0.12+size*0.035+rnd(S)*0.1,0,0.92);S.bio*=1-f;if(f>=0.3)S.ext++;note(S,'disaster',`A ${size} km asteroid hits. Firestorms, then years of dark winter. ${Math.round(f*100)}% of species die.`,f>=0.3?'Mass extinction':'Asteroid impact')}
  else if(S.stage>=1&&size>16&&rnd(S)<0.5)note(S,'disaster',`A ${size} km asteroid boils the upper seas. Microbes in the deep ride it out.`)}
 function lip(S,big,pp){const p=pp||landPoint(S);if(S.cm&&!big)S.cm.q.push({id:'volcano'});S.co2=Math.min(120,S.co2*(big?3:1.8+rnd(S)*2)+0.002);S.spots.push({p,r:0.13+rnd(S)*0.08,k:'lava',t0:S.t,life:45});
@@ -644,6 +669,7 @@ function events(S,dt){const t=S.t,dz=S.dis||1;
  guardTick(S);
  if(t>200&&rnd(S)<dt*dz*(0.0035+0.02*Math.exp(-t/350))){const size=Math.round(4+rnd(S)*16);
   if(guardTry(S,size)){}
+  else if(shieldTry(S,size)){}
   else if(S.cm&&S.cm.age<5){S.cm.q.unshift({id:'asteroid',size,urgent:1})}
   else if(S.stage>=9){S.defl++;note(S,'you',S.civ&&S.civ.kind==='occupied'?`A ${size} km asteroid heads for ${S.name}. The occupying ${S.civ.by} swat it aside.`:`A ${size} km asteroid heads for ${S.name}. The ${S.species} knock it off course themselves.`,'Deflected')}
   else if(S.stage>=4)S.pending={size};else impact(S,size)}
@@ -747,7 +773,7 @@ function occupation(S,dt){const c=S.civ,T=S.t;
  if(T-c.t0>c.dur){const r=rnd(S);
   if(r<c.reb){S.flags.free=1;S.civ={t0:T,dur:20+rnd(S)*50,trait:'battle-hardened',w:{stars:.35,fell:.3,stay:.25,fade:.1},kind:'young',scars:1};note(S,'life',`The ${S.species} rise up and drive the ${c.by} off ${S.name}. Their cities light up again.`,'Liberation')}
   else if(r<c.reb+0.35){S.civs.push('conq');S.civ=null;S.stage=8;S.stageAt[8]=T;note(S,'alien',`The ${c.by} finish what they came for and leave. The ${S.species} are free again, but their cities are gone.`,'The occupiers leave')}
-  else{S.civs.push('conq');S.civ=null;S.stage=7;S.stageAt[7]=T;S.bio*=0.6;S.ext++;note(S,'disaster',`Under the ${c.by}, the ${S.species} dwindle generation by generation until none are left.`,'The natives are gone')}}}
+  else{S.civs.push('conq');addRuin(S,'conq',2);S.civ=null;S.stage=7;S.stageAt[7]=T;S.bio*=0.6;S.ext++;note(S,'disaster',`Under the ${c.by}, the ${S.species} dwindle generation by generation until none are left.`,'The natives are gone')}}}
 
 
 /* ---------- play as the civilization ---------- */
@@ -765,33 +791,34 @@ const CARDS=[
  {id:'coal',age:2,t:'Coal',d:'Black rock that burns hot enough to drive machines.',o:[['Burn it all',{tech:18,pop:.2,co2:1.25,eco:-15}],['Use it sparingly',{tech:6,eco:-4,co2:1.05}]]},
  {id:'revolt',age:2,t:'The workers revolt',d:'Factory workers strike against brutal hours.',o:[['Crush them',{sec:10,har:-15}],['Give them rights',{har:12,tech:-4}]]},
  {id:'germs',age:2,t:'Germ theory',d:'Doctors discover that tiny living things cause disease.',o:[['Public health for everyone',{pop:.2,har:6}],['Only for those who can pay',{pop:.06,har:-10}]]},
- {id:'war',age:2,t:'The great war',d:'Rival nations mobilize millions of soldiers.',o:[['Fight to win',{pop:-.1,tech:10,har:-10,bio:.99}],['Negotiate a peace',{har:10,sec:-8}]]},
- {id:'bomb',age:3,t:'The bomb',d:'Physicists split the atom. The weapon is terrifying.',o:[['Share it with everyone',{har:8,sec:-6}],['Start an arms race',{sec:15,har:-12,flag:'arms'}],['Ban it worldwide',{har:15,tech:-8}]]},
+ {id:'war',age:2,t:'The great war',d:'Rival nations mobilize millions of soldiers.',o:[['Fight to win',{pop:-.1,tech:10,har:-10,bio:.99,ten:-20}],['Negotiate a peace',{har:10,sec:-8,ten:-25}]]},
+ {id:'bomb',age:3,t:'The bomb',d:'Physicists split the atom. The weapon is terrifying.',o:[['Share it with everyone',{har:8,sec:-6,ten:-5}],['Start an arms race',{sec:15,har:-12,flag:'arms',ten:15}],['Ban it worldwide',{har:15,tech:-8,ten:-15}]]},
  {id:'green',age:3,t:'The green revolution',d:'New fertilizers could feed billions more.',o:[['Fertilize everything',{pop:.4,eco:-12}],['Protect the wild lands',{eco:10,pop:-.05}]]},
  {id:'race',age:3,t:'The space race',d:'Rockets can reach orbit. Who gets there first?',o:[['Race for the sky',{tech:15,har:4}],['Spend it at home',{pop:.05,har:6}]]},
- {id:'brink',age:3,cond:(S,c)=>!!c.flags.arms,t:'The brink',d:'Two armed blocs face off. One spark and the missiles fly.',o:[['Stand down',{har:10,sec:-10,unflag:'arms'}],['Call their bluff',{risk:{p:.65,win:{sec:10},lose:{nuke:1},wm:'The other side blinks. The world exhales.',lm:'Nobody blinks.'}}]]},
+ {id:'brink',age:3,cond:(S,c)=>!!c.flags.arms,t:'The brink',d:'Two armed blocs face off. One spark and the missiles fly.',o:[['Stand down',{har:10,sec:-10,unflag:'arms'}],['Call their bluff',{risk:{p:.65,lp:.77,win:{sec:10},lose:{nuke:1},wm:'The other side blinks. The world exhales.',lm:'Nobody blinks.'}}]]},
  {id:'net',age:4,t:'The network',d:'Every mind on {pl} can now talk to every other.',o:[['Keep it open',{tech:15,har:-5}],['Control it',{sec:10,har:-8,tech:5}]]},
  {id:'warn',age:4,cond:(S,c)=>S.co2>c.co20*1.5,t:'The climate warning',d:'Scientists say the {sp} are cooking their own world.',o:[['Act now and capture carbon',{co2:.7,tech:-5,eco:10}],['Ignore it',{tech:8,co2:1.2}]]},
  {id:'ai',age:4,t:'Thinking machines',d:'Engineers build machines that think.',o:[['Embrace them',{risk:{p:.8,win:{tech:25},lose:{tech:15,har:-25},wm:'The machines become partners.',lm:'The machines turn the {sp} against each other.'}}],['Go carefully',{tech:10,har:5}]]},
  {id:'rewild',age:4,t:'Rewilding',d:'Activists want half of all land given back to nature.',o:[['Do it',{eco:25,pop:-.1}],['Keep expanding',{pop:.15,eco:-10}]]},
  {id:'belt',age:5,t:'Asteroid mining',d:'The asteroid belt is full of metal.',o:[['Move heavy industry off-world',{eco:15,tech:10,co2:.85}],['Mine it for profit',{tech:15,har:-5}]]},
- {id:'colony',age:5,t:'The first colony',d:'Settlers could live on another world in this system.',o:[['Send them',{tech:10,pop:-.02,flag:'colony'}],['Stay home',{har:5}]]},
+ {id:'colony',age:4,t:'The first colony',d:'Settlers could build a permanent home on {where}.',o:[['Send them',{tech:5,pop:-.02,colony:1,h:'A backup if the homeworld falls'}],['Stay home',{har:5}]]},
  {id:'shade',age:5,cond:S=>S.T>26,t:'A sunshade',d:'Engineers could build a parasol in space to cool {pl}.',o:[['Build it',{co2:.5,tech:-5}],['Too risky',{har:-4}]]},
- {id:'unite',age:5,t:'One world',d:'Nations talk of merging into a single government.',o:[['Unite',{har:15,sec:-10}],['Stay many nations',{sec:5,tech:5}]]}];
-const FXN={pop:'Population',tech:'Technology',har:'Harmony',eco:'Ecology',sec:'Security',bio:'Species'};
-function fill(S,s,x){return String(s).replace(/\{sp\}/g,S.species).replace(/\{pl\}/g,S.name).replace(/\{nm\}/g,x&&x.nm||'').replace(/\{size\}/g,x&&x.size||'')}
+ {id:'unite',age:4,cond:(S,c)=>c.ten!=null&&!c.united,t:'One world',d:'The nations talk of merging into a single government.',o:[['Unite',{har:15,sec:-10,united:1,h:'+Harmony · −Security · No more tension'}],['Stay many nations',{sec:5,tech:5,ten:5}]]}];
+const FXN={pop:'Population',tech:'Technology',har:'Harmony',eco:'Ecology',sec:'Security',ten:'Tension',bio:'Species'};
+function fill(S,s,x){return String(s).replace(/\{sp\}/g,S.species).replace(/\{pl\}/g,S.name).replace(/\{nm\}/g,x&&x.nm||'').replace(/\{size\}/g,x&&x.size||'').replace(/\{where\}/g,colWhere(S))}
 function fxHint(fx){if(!fx)return'';if(fx.h)return fx.h;if(fx.risk)return'A gamble';const p=[];for(const k in FXN)if(fx[k])p.push((k==='bio'?(fx[k]>=1?'+':'−'):fx[k]>0?'+':'−')+FXN[k]);if(fx.co2)p.push(fx.co2>1?'More CO₂':'Less CO₂');return p.join(' · ')}
-function invOdds(S){const c=S.cm;return clamp(0.2+(c?c.sec:0)/100*0.55+(c?c.age:0)*0.05,0.1,0.95)}
+function invOdds(S){const c=S.cm;return clamp(0.2+(c?c.sec:0)/100*0.55+(c?c.age:0)*0.05+(c&&c.focus==='defense'?0.15:0)+(wonOn(S,'shield')?0.1:0),0.1,0.95)}
 function cardView(S,card){const c=S.cm,A=c.age;let v;
  const cd=CARDS.find(x=>x.id===card.id);if(cd)v={t:cd.t,d:cd.d,o:cd.o.map(([l,fx])=>({l,fx}))};
+ else if((v=cardX(S,card,c,A))){}
  else switch(card.id){
-  case'asteroid':v={t:'Incoming asteroid',d:`A ${card.size} km asteroid is on course for {pl}.`,o:A>=4?[{l:'Deflect it',fx:{risk:{p:A>=5?.95:.8,win:{tech:3},lose:{hit:card.size,pop:-.5},wm:'The deflection works. The rock sails past.',lm:'The deflection fails.'},h:A>=5?'95% chance':'80% chance'}},{l:'Evacuate the coasts',fx:{hit:card.size,pop:-.25,h:'It will hit'}}]:A===3?[{l:'Nuke it off course',fx:{risk:{p:.55,win:{sec:5},lose:{hit:card.size,pop:-.5},wm:'The warheads nudge it aside.',lm:'The warheads barely scratch it.'},h:'55% chance'}},{l:'Evacuate the coasts',fx:{hit:card.size,pop:-.25,h:'It will hit'}}]:[{l:'Pray',fx:{hit:card.size,pop:-.5,h:'It will hit'}},{l:'Flee to the hills',fx:{hit:card.size,pop:-.3,har:-5,h:'It will hit, fewer die'}}]};break;
+  case'asteroid':v={t:'Incoming asteroid',d:`A ${card.size} km asteroid is on course for {pl}.`,o:A>=4?[{l:'Deflect it',fx:{risk:{p:A>=5?.95:c.focus==='space'?.9:.8,win:{tech:3},lose:{hit:card.size,pop:-.5},wm:'The deflection works. The rock sails past.',lm:'The deflection fails.'},h:A>=5?'95% chance':c.focus==='space'?'90% chance':'80% chance'}},{l:'Evacuate the coasts',fx:{hit:card.size,pop:-.25,h:'It will hit'}}]:A===3?[{l:'Nuke it off course',fx:{risk:{p:c.focus==='defense'||c.focus==='space'?.75:.55,win:{sec:5},lose:{hit:card.size,pop:-.5},wm:'The warheads nudge it aside.',lm:'The warheads barely scratch it.'},h:c.focus==='defense'||c.focus==='space'?'75% chance':'55% chance'}},{l:'Evacuate the coasts',fx:{hit:card.size,pop:-.25,h:'It will hit'}}]:[{l:'Pray',fx:{hit:card.size,pop:-.5,h:'It will hit'}},{l:'Flee to the hills',fx:{hit:card.size,pop:-.3,har:-5,h:'It will hit, fewer die'}}]};break;
   case'volcano':v={t:'The sky goes dark',d:'Flood volcanoes darken the sky with ash for years.',o:[{l:'Store grain',fx:{tech:-5,pop:-.05}},{l:'Pray it passes',fx:{pop:-.15,har:-5}}]};break;
   case'storm':v={t:'Solar storm',d:'A monster storm from the star is about to hit the grid.',o:[{l:'Harden the grid',fx:{tech:-6}},{l:'Ride it out',fx:{risk:{p:.5,win:{},lose:{pop:-.1,har:-12},wm:'The grid holds.',lm:'Cities go dark for months and tempers run hot.'}}}]};break;
   case'heat':v={t:'Heatwaves',d:'Crops are failing as {pl} heats up.',o:[{l:'Ration food',fx:{har:-8,pop:-.05}},{l:'Clear more land for farms',fx:{eco:-10}}]};break;
   case'cold':v={t:'The long winter',d:'Glaciers creep toward the cities.',o:[{l:'Move toward the equator',fx:{pop:-.1,har:4}},{l:'Hold on',fx:{pop:-.2,sec:4}}]};break;
   case'contact':v={t:'First contact',d:`A ship of the {nm} has entered orbit. Nobody knows what they want.`,o:[{l:'Welcome them',fx:{welcome:1,h:'Could be wonderful, could be a disaster'}},{l:'Hide',fx:{h:'Nothing happens'}}]};break;
-  case'invasion':{const o=invOdds(S);v={t:'Invasion',d:`The {nm} fleet is attacking. The defenders' odds are ${Math.round(o*100)}%.`,o:[{l:'Fight with everything',fx:{fight:o,h:`${Math.round(o*100)}% chance`}},{l:'Rally them · 30 energy',fx:{fight:Math.min(0.97,o+0.25),energy:30,h:`${Math.round(Math.min(.97,o+.25)*100)}% chance`}},{l:'Surrender',fx:{surrender:1,h:'Occupation'}}]};break}
+  case'invasion':{const o=invOdds(S);v={t:'Invasion',d:`The {nm} fleet is attacking. The defenders' odds are ${Math.round(o*100)}%.`,o:[{l:'Fight with everything',fx:{fight:o,h:`${Math.round(o*100)}% chance`}},{l:'Rally them · 30 energy',fx:{fight:Math.min(0.97,o+0.25),energy:30,h:`${Math.round(Math.min(.97,o+.25)*100)}% chance`}},{l:'Surrender',fx:{surrender:1,h:'Occupation'}}]};if(c.ally&&c.ally.nm!==card.nm){const q=Math.min(0.97,o+0.35);v.o.unshift({l:`Call the ${c.ally.nm} for help`,fx:{fight:q,allyH:1,h:`${Math.round(q*100)}% chance`}})}break}
   case'final':v={t:'The stars',d:'The {sp} can finally leave their home system for good.',o:[{l:'Leave for the stars',fx:{end:'stars',h:'Their story ends out there'}},{l:'Stay and tend {pl}',fx:{end:'stay',h:'They become stewards'}}]};break;
   default:v={t:'Quiet years',d:'Nothing much happens.',o:[{l:'Carry on',fx:{}}]}}
  v.t=fill(S,v.t,card);v.d=fill(S,v.d,card);v.o.forEach(x=>{x.l=fill(S,x.l,card);x.h=fxHint(x.fx)});return v}
@@ -803,15 +830,16 @@ function guardTick(S){const g=S.guard;if(!g||S.t<g.end)return;S.guard=null;
 function guardTry(S,size){const g=S.guard;if(!g||S.t>=g.end)return false;const age=(S.t-g.t0)/(g.end-g.t0),p=0.93-0.45*age;
  if(rnd(S)<p){g.n++;S.guardTot=(S.guardTot||0)+1;S.fx.push({k:'zap'});note(S,'you',`A ${size} km asteroid heads for ${S.name}. The ${g.by.endsWith('s')?g.by+"'":g.by+"'s"} old guardian satellites wake up and blast it apart.`,g.n===1?'Guardians fire':null);return true}
  note(S,'disaster',`A ${size} km asteroid slips past the aging guardian satellites.`);return false}
-function cmEnd(S,o,msg,title){const c0=S.cm;S.cm=null;S.cmEnds=(S.cmEnds||0)+1;const T=S.t;
+function cmEnd(S,o,msg,title){const c0=S.cm;if(c0&&(o==='fell'||o==='nuke'||o==='fade')&&S.colony&&S.colony.by===S.species&&!c0.saved)return colonySave(S,c0,o,msg,title);S.cm=null;S.cmEnds=(S.cmEnds||0)+1;const T=S.t;
  if(o==='stay'){if(!S.civ)S.civ={t0:T,dur:1e9,kind:'young'};if(S.stage<9){S.stage=9;S.stageAt[9]=T}S.civ.kind='stay';S.civ.mv=T;S.civ.st=T;S.civ.pop=c0?c0.pop:5e9;if(c0)S.civ.trait=c0.trait;S.civs.push('stay')}
- else{if(o==='nuke'){S.bio*=0.5;S.ext++;S.flags.nuke=1;S.civs.push('fell')}else S.civs.push(o);if(o==='stars')S.flags.piloted=1;S.civ=null;S.stage=7;S.stageAt[7]=T}
+ else{addRuin(S,o,c0?c0.age:2);if(S.colony&&S.colony.by===S.species)S.colony=null;if(o==='nuke'){S.bio*=wonOn(S,'vault')?0.75:0.5;S.ext++;S.flags.nuke=1;S.civs.push('fell')}else S.civs.push(o);if(o==='stars')S.flags.piloted=1;S.civ=null;S.stage=7;S.stageAt[7]=T}
  note(S,o==='fell'||o==='nuke'||o==='fade'?'disaster':'life',msg,title);if(o==='stars')guardUp(S,true)}
 function cfx(S,fx){const c=S.cm;if(!fx||!c)return;
- if(fx.risk){const r=fx.risk,ok=rnd(S)<r.p;note(S,ok?'life':'disaster',fill(S,ok?r.wm:r.lm));cfx(S,ok?r.win:r.lose);return}
+ if(fx.risk){const r=fx.risk,ok=rnd(S)<(r.lp&&c.flags.lesson?r.lp:r.p);note(S,ok?'life':'disaster',fill(S,ok?r.wm:r.lm));cfx(S,ok?r.win:r.lose);return}
  if(fx.energy){if(S.energy<fx.energy){S.cm.q.unshift(S.cm.lastCard);return}S.energy-=fx.energy;S.used++}
  if(fx.pop)c.pop*=1+fx.pop;if(fx.tech)c.tech=clamp(c.tech+fx.tech,0,100);if(fx.har)c.har=clamp(c.har+fx.har,0,100);if(fx.eco)c.eco=clamp(c.eco+fx.eco,0,100);if(fx.sec)c.sec=clamp(c.sec+fx.sec,0,100);
  if(fx.co2)S.co2=clamp(S.co2*fx.co2,0.0001,120);if(fx.bio)S.bio*=fx.bio;if(fx.flag)c.flags[fx.flag]=1;if(fx.unflag)delete c.flags[fx.unflag];
+ cfxX(S,fx,c);
  if(fx.hit)impact(S,fx.hit);
  if(fx.nuke){cmEnd(S,'nuke',`The missiles fly. In a single afternoon the ${S.species} burn their own civilization, and a nuclear winter follows.`,'Nuclear war');return}
  if(fx.end==='stars'){cmEnd(S,'stars',`The ${S.species} board their great ships and leave ${S.name} for the stars.`,'They left');return}
@@ -820,21 +848,22 @@ function cfx(S,fx){const c=S.cm;if(!fx||!c)return;
   if(r<0.45){c.tech=Math.min(100,c.tech+30);c.har=Math.min(100,c.har+5);note(S,'alien',`The ${nm} share their science with the ${S.species}. Centuries of progress arrive overnight.`,'First contact')}
   else if(r<0.75){c.har=Math.min(100,c.har+15);note(S,'alien',`The ${nm} turn out to be tourists. The ${S.species} grow calmer, knowing they are not alone.`,'First contact')}
   else{note(S,'alien',`The ${nm} came to conquer. Their fleet turns toward ${S.name}.`,'Invasion');c.q.unshift({id:'invasion',nm,urgent:1})}}
- if(fx.fight!=null){const nm=c.lastCard&&c.lastCard.nm||'invaders';if(rnd(S)<fx.fight){c.pop*=0.75;c.har=Math.max(0,c.har-10);c.sec=Math.min(100,c.sec+5);note(S,'alien',`The ${S.species} drive off the ${nm} at a terrible price. Their cities burn, but they are still free.`,'Invasion repelled')}else fx.surrender=1}
+ if(fx.fight!=null){const nm=c.lastCard&&c.lastCard.nm||'invaders';if(fx.allyH&&c.ally)S.flags.allyhelp=1;if(rnd(S)<fx.fight){c.pop*=0.75;c.har=Math.max(0,c.har-10);c.sec=Math.min(100,c.sec+5);note(S,'alien',`The ${S.species} drive off the ${nm} at a terrible price. Their cities burn, but they are still free.`,'Invasion repelled')}else fx.surrender=1}
  if(fx.surrender){const nm=c.lastCard&&c.lastCard.nm||'invaders',plan=['mine','terraform','zoo'][Math.floor(rndA(S)*3)],pref=plan==='terraform'?(rndA(S)<0.5?45:-4):null;S.cm=null;S.occs=(S.occs||0)+1;S.flags.occ=1;if(S.stage<9){S.stage=9;S.stageAt[9]=S.t}
   S.civ={kind:'occupied',by:nm,t0:S.t,dur:60+rndA(S)*240,plan,pref,reb:0.4,pop:(c&&c.pop)||2e9};note(S,'alien',`The ${S.species} fall. The ${nm} occupy ${S.name}`+(plan==='mine'?' and start strip-mining its crust.':plan==='terraform'?` and start reshaping its climate to suit themselves.`:' and keep it as a nature reserve, with the natives on display.'),'Conquered')}}
 function drawCard(S){const c=S.cm,P=CARDS.filter(x=>x.age===c.age&&!c.used[x.id]&&(!x.cond||x.cond(S,c)));if(!P.length)return null;const x=P[Math.floor(rnd(S)*P.length)];c.used[x.id]=1;return{id:x.id}}
 function civStep(S,y){const c=S.cm,A=c.age,sl=c.sl,tot=(sl.grow+sl.sci+sl.nat+sl.def)||1,g=sl.grow/tot,sc=sl.sci/tot,na=sl.nat/tot,de=sl.def/tot,tr=TRB[c.trait]||TRB.curious,k=y/100;
  c.yrs+=y;const ps=clamp(Math.log10(Math.max(10,c.pop))/9.5,0.2,1.2);
- c.tech=Math.min(100,c.tech+(0.9+2.6*sc+0.6*g*(A>=2?1:0))*tr.t*(0.6+0.4*ps)*2.2*k);
- const clim=S.T<8?8-S.T:S.T>28?S.T-28:0,cap=[1e6,5e7,1e9,4e9,9e9,1.2e10][A]*Math.max(0.05,1-clim*0.06)*(0.4+0.6*c.eco/100),lp=Math.log(Math.max(1,c.pop));
- c.pop=Math.exp(lp+(Math.log(cap)-lp)*Math.min(1,k*0.25*(0.5+1.5*g)*tr.p));
- const dmg=(A>=3?1.4:A>=2?1:0.25)*(0.4+1.6*g)*ps*(A===5?0.5:A===4?0.8:1);
+ c.tech=Math.min(100,c.tech+(0.9+2.6*sc+0.6*g*(A>=2?1:0))*tr.t*(0.6+0.4*ps)*2.2*k*civTM(S,c,A));
+ const clim=S.T<8?8-S.T:S.T>28?S.T-28:0,cap=[1e6,5e7,1e9,4e9,9e9,1.2e10][A]*Math.max(0.05,1-clim*0.06)*(0.4+0.6*c.eco/100)*(wonOn(S,'arcology')?1.3:1),lp=Math.log(Math.max(1,c.pop));
+ c.pop=Math.exp(lp+(Math.log(cap)-lp)*Math.min(1,k*0.25*(0.5+1.5*g)*tr.p*(c.focus==='medicine'?1.3:1)));
+ const dmg=(A>=3?1.4:A>=2?1:0.25)*(0.4+1.6*g)*ps*(A===5?0.5:A===4?0.8:1)*(wonOn(S,'arcology')?0.75:1);
  c.eco=clamp(c.eco+(-dmg*1.95+0.3+2.2*na)*k,0,100);
- c.har=clamp(c.har+((0.9*sc+0.7*na-0.6*de-0.5*g)*1.2+tr.h-0.32*ps-clim*0.12-(c.eco<30?0.8:0)-(c.flags.arms?0.3:0))*k,0,100);
- c.sec+=((de*130+A*4+tr.s)-c.sec)*Math.min(1,k*0.1);
- if(A>=2){const ind=[0,0,1,1.2,0.7,0.3][A];S.co2=Math.min(120,S.co2*(1+0.03*ind*(0.3+1.7*g)*(1-0.6*na)*ps*k))}
+ c.har=clamp(c.har+((0.9*sc+0.7*na-0.6*de-0.5*g)*1.2+tr.h-0.32*ps-clim*0.12-(c.eco<30?0.8:0)-(c.flags.arms?0.3:0)+(wonOn(S,'library')?0.15:0)+(c.flags.lesson?0.1:0)-(c.ten!=null&&!c.united?Math.max(0,c.ten-70)*0.008:0))*k,0,100);
+ c.sec+=((de*130+A*4+tr.s+(c.focus==='defense'?15:0))-c.sec)*Math.min(1,k*0.1);
+ if(A>=2){const ind=[0,0,1,1.2,0.7,0.3][A]*(c.focus==='energy'&&A>=2?0.45:1);S.co2=Math.min(120,S.co2*(1+0.03*ind*(0.3+1.7*g)*(1-0.6*na)*ps*k))}
  S.bio*=Math.exp(-0.002*dmg*k);
+ civExtras(S,c,A,y,k,g,sc,na,de);
  if(c.tech>=100){if(A<5){c.age++;c.tech=0;if(c.age===1&&S.stage<9)advance(S,9);if(c.age===5)S.flags.space=1;if(c.age===4)note(S,'life',`The ${S.species} assemble their first space station in orbit.`);if(c.age===5)note(S,'life',`The ${S.species} build a great ring station`+((S.moons||[]).some(m=>m.k==='big')?' and a base on the moon.':'.'));note(S,'life',`The ${S.species} enter the ${AGES[c.age]}.`,AGES[c.age])}else if(!c.fin){c.fin=1;c.q.unshift({id:'final',urgent:1})}}
  if(c.har<=0){cmEnd(S,c.flags.arms&&A>=3?'nuke':'fell',c.flags.arms&&A>=3?`Hatred boils over and the missiles fly. The ${S.species} burn their own civilization.`:`The ${S.species} tear themselves apart in civil war. Their cities fall silent.`,c.flags.arms&&A>=3?'Nuclear war':'Collapse');return}
  if(c.eco<=0){cmEnd(S,'fell',`The ${S.species} have stripped their world bare. Their civilization collapses into famine and war.`,'Collapse');return}
@@ -846,12 +875,12 @@ function civStep(S,y){const c=S.cm,A=c.age,sl=c.sl,tot=(sl.grow+sl.sci+sl.nat+sl
  c.next-=y;if(!c.card&&c.next<=0){c.next=500+rnd(S)*800;c.card=c.q.shift()||drawCard(S)}
  if(c.card)c.lastCard=c.card}
 function civTick(S,yrs){if(!S.cm||S.over)return;if(S.stage<8){S.cm=null;return}let left=yrs;while(left>0&&S.cm&&!S.cm.card&&!S.over){const y=Math.min(50,left);left-=y;civStep(S,y)}}
-function resolveC(S,i){const c=S.cm;if(!c||!c.card)return;const card=c.card,v=cardView(S,card),op=v.o[i]||v.o[0];c.lastCard=card;c.card=null;
+function resolveC(S,i){const c=S.cm;if(!c||!c.card)return;const card=c.card,v=cardView(S,card),op=v.o[i]||v.o[0];c.lastCard=card;c.card=null;if(card.id==='ruins'&&S.ruins&&S.ruins[card.i]){S.ruins[card.i].found=1;S.dug=(S.dug||0)+1}
  if(!(card.id==='invasion'&&op.fx.energy&&S.energy<op.fx.energy))note(S,'you',`${v.t}: ${op.l}.`);
- const mk=S.log[0],b4={pop:c.pop,tech:c.tech,har:c.har,eco:c.eco,sec:c.sec},nt=S.toasts.length;cfx(S,op.fx);
+ const mk=S.log[0],b4={pop:c.pop,tech:c.tech,har:c.har,eco:c.eco,sec:c.sec,ten:c.ten},nt=S.toasts.length;cfx(S,op.fx);
  if(S.cm!==c||c.card||S.toasts.length>nt)return;
  const news=[];for(const e of S.log){if(e===mk)break;news.unshift(e)}
- const d=[];for(const[k,n]of[['har','Harmony'],['eco','Ecology'],['sec','Security'],['tech','Progress']]){const x=Math.round(c[k]-b4[k]);if(x)d.push(`${n} ${x>0?'+':'−'}${Math.abs(x)}`)}
+ const d=[];for(const[k,n]of[['har','Harmony'],['eco','Ecology'],['sec','Security'],['tech','Technology'],['ten','Tension']]){if(c[k]==null||b4[k]==null)continue;const x=Math.round(c[k]-b4[k]);if(x)d.push(`${n} ${x>0?'+':'−'}${Math.abs(x)}`)}
  const pp=Math.round((c.pop/b4.pop-1)*100);if(pp)d.unshift(`Population ${pp>0?'+':'−'}${Math.abs(pp)}%`);
  const m=news.map(e=>e.m).join(' '),dt=d.join(' · ');if(!m&&!dt)return;
  const bad=news.some(e=>e.k==='disaster')||pp<=-10;
@@ -862,6 +891,71 @@ function resolveW(S,o){S.pendingW=null;o=o||{};const old=S.species;if(o.name)S.s
 function handBack(S){const c=S.cm;if(!c)return;S.cm=null;
  if(S.civ&&(S.civ.kind||'young')==='young'){S.civ.w={stars:0.08+c.age*0.08,fell:(100-c.har)/160+(100-c.eco)/300,stay:c.eco/260,fade:0.08};S.civ.t0=S.t;S.civ.dur=10+rnd(S)*40;S.civ.trait=c.trait}
  note(S,'you',`You step back and let the ${S.species} find their own way.`)}
+
+/* ---------- civ extras: wonders, ruins, focus, colonies, nations, diplomacy ---------- */
+const WONDERS=[
+ {id:'library',age:1,n:'Great library',a:'a great library',d:'Faster progress and calmer tempers.',yrs:700,done:'Scholars come from every corner of the world.'},
+ {id:'arcology',age:2,n:'Arcologies',a:'their arcologies',d:'Vast eco-cities. Room for more people, less harm to nature.',yrs:1000,done:'Whole cities now live inside green towers.'},
+ {id:'vault',age:3,n:'Seed vault',a:'a seed vault',d:'Halves species losses from impacts and nuclear war. Outlasts the civilization.',yrs:1200,done:'Seeds of every living thing sleep under the ice.'},
+ {id:'shield',age:4,n:'Planetary shield',a:'a planetary shield',d:'Stops 9 in 10 asteroids before they hit.',yrs:1600,done:'A faint glow now wraps the whole planet.'},
+ {id:'elevator',age:4,n:'Space elevator',a:'a space elevator',d:'A cable to orbit. Much faster progress.',yrs:1600,sp:1,done:'Cargo now rides a cable into space.'},
+ {id:'dyson',age:5,n:'Dyson swarm',a:'a Dyson swarm',d:'Mirrors around the star cool the planet and power everything.',yrs:2400,sp:1,done:'A swarm of mirrors now circles the star.'}];
+const FOCI={energy:{n:'Energy',d:'Cleaner power. Industry pumps out less than half the CO₂.'},medicine:{n:'Medicine',d:'Faster population growth. Plagues barely touch them.'},space:{n:'Space',d:'Faster progress from the Atomic Age on. Better asteroid deflection, space wonders build faster.'},defense:{n:'Defense',d:'Better odds against invaders and asteroids. Raises world tension.'}};
+const DIPL={summit:{n:'Hold a summit',d:'Tension −18, Technology −3',fx:{ten:-18,tech:-3}},trade:{n:'Sign trade deals',d:'Tension −10, Technology +4, Ecology −4',fx:{ten:-10,tech:4,eco:-4}},arms:{n:'Build up arms',d:'Security +12, Tension +12',fx:{ten:12,sec:12}}};
+function civAlive(S,sp){return!!((S.cm||(S.civ&&S.civ.kind==='stay'))&&S.species===sp)}
+function wonOn(S,id){const w=S.won&&S.won[id];if(!w)return false;return id==='vault'||civAlive(S,w.by)}
+function wonHas(S,id){const w=S.won&&S.won[id];return!!(w&&w.by===S.species)}
+function wonBuild(S,id){const c=S.cm,W=WONDERS.find(x=>x.id===id);if(!c||c.wb||!W||c.age<W.age||wonHas(S,id))return false;
+ c.wb={id,p:0,need:Math.round(W.yrs*(W.sp&&c.focus==='space'?0.7:1))};note(S,'you',`The ${S.species} start building ${W.a}.`);return true}
+function colWhere(S){return(S.moons||[]).some(m=>m.k==='big')?'the moon':'the next world out'}
+function natInit(S,c){const n=()=>nameGen(()=>rnd(S),['ia','or','an','esh','um','ar']),k=['League','Union','Pact','Empire','Republic','Federation'],a=[];
+ while(a.length<3){const x=n()+' '+k[Math.floor(rnd(S)*k.length)];if(!a.some(y=>y.split(' ')[1]===x.split(' ')[1]))a.push(x)}c.nat=a;c.ten=35}
+function natList(c){const n=c.nat||['nations'];return n.length>2?`the ${n[0]}, the ${n[1]} and the ${n[2]}`:n.map(x=>'the '+x).join(' and ')}
+function dipl(S,a){const c=S.cm,D=DIPL[a];if(!c||!D||c.ten==null||c.united||!dipReady(c))return false;c.dipY=c.yrs;
+ note(S,'you',a==='summit'?`Leaders of ${natList(c)} meet for a summit.`:a==='trade'?`${natList(c).replace(/^t/,'T')} sign sweeping trade deals.`:`The nations of the ${S.species} build up their armies.`);cfx(S,D.fx);return true}
+function dipReady(c){return c.dipY==null||c.yrs-c.dipY>=400}
+function addRuin(S,how,age){if(!S.species)return;S.ruins=S.ruins||[];const ws=S.won?Object.keys(S.won).filter(k=>S.won[k].by===S.species):[];S.ruins.push({by:S.species,how,age:age|0,t:S.t,ws,found:0})}
+function civTM(S,c,A){return(c.wb?0.7:1)*(wonOn(S,'library')?1.15:1)*(A>=4&&wonOn(S,'elevator')?1.3:1)*(wonOn(S,'dyson')?1.2:1)*(c.focus==='energy'?1.05:c.focus==='space'&&A>=3?1.12:1)}
+function shieldTry(S,size){if(!wonOn(S,'shield')||rnd(S)>=0.9)return false;S.defl=(S.defl||0)+1;S.fx.push({k:'zap'});note(S,'you',`A ${size} km asteroid hits ${S.name}'s planetary shield and shatters.`);return true}
+function colonySave(S,c,o,msg,title){const col=S.colony;S.colony=null;c.saved=1;S.flags.lifeboat=1;S.cm=c;
+ if(o==='nuke'){S.bio*=wonOn(S,'vault')?0.75:0.5;S.ext++;S.flags.nuke=1}
+ note(S,'disaster',msg,title);
+ const A=Math.max(1,c.age-2);c.age=A;c.tech=0;c.fin=0;c.pop=Math.max(1e6,col.pop);c.har=55;c.eco=Math.max(c.eco,40);delete c.flags.arms;if(c.ten!=null&&!c.united)c.ten=30;c.q=c.q.filter(x=>x.id!=='final');c.card=null;c.wb=null;
+ note(S,'life',`Years later, colonists from ${col.where} return to rebuild. The ${S.species} start over in the ${AGES[A]}.`,'Saved by the colony')}
+function civExtras(S,c,A,y,k,g,sc,na,de){
+ if(c.wb){c.wb.p+=y;if(c.wb.p>=c.wb.need){const W=WONDERS.find(x=>x.id===c.wb.id);S.won=S.won||{};S.won[W.id]={by:S.species,t:S.t};c.wb=null;note(S,'life',`The ${S.species} finish ${W.a}. ${W.done}`,W.n)}}
+ if(S.colony&&S.colony.by===S.species)S.colony.pop+=(5e7-S.colony.pop)*Math.min(1,k*0.03);
+ if(A>=2&&c.ten==null&&!c.united)natInit(S,c);
+ if(c.ten!=null&&!c.united){c.ten=clamp(c.ten+(de*20+g*8-sc*6-na*4+(c.flags.arms?4:0)+(50-c.har)*0.06+(c.focus==='defense'?2:0)-4.2)*k,0,100);
+  if(c.ten>=100){c.ten=55;c.pop*=0.85;c.har=Math.max(0,c.har-15);S.bio*=0.99;note(S,'disaster',`War breaks out between ${natList(c)}. Millions die before an exhausted peace.`,'World war')}
+  else if(c.ten>=85&&c.yrs-(c.crisY??-9e9)>1500){c.crisY=c.yrs;c.q.unshift({id:'standoff',urgent:1})}}
+ if(A>=1&&A<=4&&!c.used['plague'+A]&&rnd(S)<k*0.03){c.used['plague'+A]=1;c.q.push({id:'plague'})}
+ if(A>=1&&c.dugA!==A&&S.ruins){const i=S.ruins.findIndex(r=>!r.found&&r.by!==S.species);if(i>=0){c.dugA=A;c.q.push({id:'ruins',i})}}
+ if(c.ally&&(c.allyG||0)<3&&rnd(S)<k*0.015){c.allyG=(c.allyG||0)+1;c.tech=Math.min(100,c.tech+8);note(S,'alien',`The ${c.ally.nm} share more of their science with their ${S.species} allies.`)}}
+function cardX(S,card,c,A){switch(card.id){
+ case'standoff':{const n=c.nat||['East','West'],nk=!!(c.flags.arms&&A>=3),p=clamp((nk?0.62:0.75)+(c.flags.lesson?0.12:0)-Math.max(0,(c.ten||0)-80)/200,0.3,0.92);
+  return{t:A>=3?'Standoff':'Border war',d:`The ${n[0]} and the ${n[1]} are ready to fight. World tension is at ${Math.round(c.ten||0)}%.`,o:[{l:'Back down',fx:{ten:-30,sec:-8,har:-3}},{l:'Hold firm',fx:{risk:{p,win:{sec:8,ten:-15},lose:nk?{nuke:1}:{pop:-.15,har:-18,ten:-40},wm:'The other side backs off.',lm:nk?'Nobody backs off.':'The armies clash, and both sides bleed.'},h:`${Math.round(p*100)}% chance`+(nk?', or nuclear war':', or war')}},{l:'Call in a mediator',fx:{risk:{p:.55,win:{ten:-40,har:6},lose:{ten:5,har:-5},wm:'The mediator finds a deal both sides can live with.',lm:'The talks collapse in shouting.'},h:'55% chance'}}]}}
+ case'plague':return c.focus==='medicine'?{t:'A new plague',d:'A deadly disease is spreading through the cities. Your doctors are ready.',o:[{l:'Roll out the cure',fx:{pop:-.02,har:4,h:'Your medicine focus pays off'}}]}
+  :{t:'A new plague',d:'A deadly disease is spreading through the cities.',o:[{l:'Quarantine the cities',fx:{pop:-.08,har:-8,tech:-4}},{l:'Keep trade open',fx:{risk:{p:.5,win:{tech:4},lose:{pop:-.3,har:-10},wm:'The plague burns out on its own.',lm:'The plague rages through every city.'},h:'50% chance'}}]};
+ case'ruins':{const r=(S.ruins||[])[card.i]||{by:'old ones',how:'fade',t:S.t,ws:[]},ago=S.t-r.t,ag=ago>=1000?`${(ago/1000).toFixed(1)} billion years`:ago>=1?`${Math.round(ago)} million years`:'thousands of years';
+  const what={nuke:`the scorched ruins of the ${r.by}, who burned themselves in a nuclear war`,fell:`the buried cities of the ${r.by}, who tore themselves apart`,fade:`the bones and tools of the ${r.by}, who slowly died out`,stars:`a launch site the ${r.by} abandoned when they left for the stars`,conq:`the ruins of the ${r.by}, wiped out by alien conquerors`}[r.how]||`the ruins of the ${r.by}`;
+  const W=(r.ws||[]).map(id=>(WONDERS.find(x=>x.id===id)||{}).n).filter(Boolean);
+  const ls={nuke:{har:12,tech:5,lesson:1,h:'Learn from their war'},fell:{har:12,tech:5,lesson:1,h:'Learn from their collapse'},fade:{eco:10,tech:6,h:'Learn how they lived'},stars:{tech:20,h:'Learn their science'},conq:{sec:15,tech:6,h:'Learn how they fought'}}[r.how]||{tech:10};
+  return{t:`Ruins of the ${r.by}`,d:`Archaeologists dig up ${what} ${ag} ago.`+(W.length?` Traces of their ${W[0].toLowerCase()} remain.`:''),o:[{l:'Study them carefully',fx:ls},{l:'Crack open the sealed vaults',fx:{risk:{p:.6,win:{tech:30},lose:r.how==='nuke'?{pop:-.2,har:-10}:{pop:-.12,har:-10},wm:'The vaults are full of lost science.',lm:r.how==='nuke'?'Old warheads in the vaults go off.':'Something old and terrible wakes up in the vaults.'},h:'60% chance'}},{l:'Leave them in peace',fx:{har:6}}]}}
+ case'contact':{const pa=clamp(0.35+c.har/200+(c.united?0.15:0),0.2,0.9),pf=clamp(0.25+c.sec/200+(c.focus==='defense'?0.1:0),0.15,0.85);
+  return{t:'First contact',d:'A ship of the {nm} has entered orbit. Nobody knows what they want.',o:[{l:'Welcome them',fx:{welcome:1,h:'Could be wonderful, could be a disaster'}},{l:'Offer an alliance',fx:{ally:pa,h:`${Math.round(pa*100)}% chance. Harmony helps`}},{l:'Shoot first',fx:{provoke:pf,h:`${Math.round(pf*100)}% chance, or war`}},{l:'Hide',fx:{h:'Nothing happens'}}]}}}
+ return null}
+function cfxX(S,fx,c){
+ if(fx.ten&&c.ten!=null&&!c.united)c.ten=clamp(c.ten+fx.ten,0,100);
+ if(fx.lesson)c.flags.lesson=1;
+ if(fx.united){c.united=1;c.ten=0;S.flags.united=1}
+ if(fx.colony){S.colony={by:S.species,where:colWhere(S),t:S.t,pop:2e4};note(S,'life',`The first ${S.species} settlers land on ${S.colony.where}. If the homeworld falls, they can carry on.`,'A new world')}
+ const nm=c.lastCard&&c.lastCard.nm||'visitors';
+ if(fx.ally!=null){if(rnd(S)<fx.ally){c.ally={nm};S.flags.ally=1;c.tech=Math.min(100,c.tech+10);note(S,'alien',`The ${nm} agree to an alliance with the ${S.species}. Their ships will come if the ${S.species} are ever attacked.`,'Alliance')}
+  else if(rndA(S)<0.5)note(S,'alien',`The ${nm} politely decline and fly away.`);else{note(S,'alien',`The ${nm} take the offer as an insult. Their fleet turns toward ${S.name}.`,'Insulted');c.q.unshift({id:'invasion',nm,urgent:1})}}
+ if(fx.provoke!=null){if(rnd(S)<fx.provoke){c.tech=Math.min(100,c.tech+25);c.sec=Math.min(100,c.sec+5);note(S,'alien',`The ${S.species} bring down the ${nm} ship and pick its technology apart.`,'Shot down')}
+  else{note(S,'alien',`The shots bounce off. The ${nm} answer with a war fleet.`,'Provoked');c.q.unshift({id:'invasion',nm,urgent:1})}}
+ if(fx.allyH&&c.ally)note(S,'alien',`The ${c.ally.nm} fleet arrives to fight beside the ${S.species}.`)}
 
 /* ---------- main step ---------- */
 function step(S,dt){if(S.over||S.pending||S.pendingA||S.pendingI||S.pendingW)return;
@@ -874,7 +968,7 @@ function step(S,dt){if(S.over||S.pending||S.pendingA||S.pendingI||S.pendingW)ret
  {const thr=0.06*(1+0.6*rs(S));S.fieldStr=S.field?clamp((S.heat-thr)/(0.6-thr),0.1,1):0;S.act=activity(S)}
  tectonics(S,dt);
  if(!S.field||M<0.5){const f=Math.exp(-dt/(S.field?9000*M:2600*Math.pow(M,1.5)));S.n2*=f;S.co2*=f;S.waterInv*=f;S.ocean*=f}
- const flux=S.L/(S.d*S.d);S.flux=flux;
+ const flux=S.L/(S.d*S.d)*(wonOn(S,'dyson')?0.93:1);S.flux=flux;
  let A=0.26+0.4*S.ice+0.09*Math.max(0,rs(S))+(S.ring?0.012:0);if(S.T>700)A=0.1;else if(S.ocean<0.01&&S.co2>4&&S.T>150)A=0.7;S.albedo=A;
  S.runaway=S.waterInv>0.03&&1361*flux*0.7/4>282*Math.pow(M,0.08)*(1+0.15*Math.max(0,rs(S)))&&S.Tint<300;
  const P=S.n2+S.co2+S.ch4;S.P=P;
@@ -914,6 +1008,7 @@ function step(S,dt){if(S.over||S.pending||S.pendingA||S.pendingI||S.pendingW)ret
  if(st.ph==='dwarf'&&!S.flags.wd){S.flags.wd=1;note(S,'star',`${SNc(S)} blows off its outer layers. A tiny white dwarf is all that is left.`,'White dwarf')}
  if(!S.over&&S.locked&&st.x>=1){S.over=true;S.cause='longrun';note(S,'star',`${S.starName?S.starName+', ':''}${S.name}'s red dwarf${S.starName?',':''} will keep burning for a trillion years more. Our watch ends here.`,'The watch ends')}
  if(!S.over&&st.x>=1.22){S.over=true;S.cause='end';note(S,'star',`${S.name} is a frozen cinder circling a dying ember. Its story is over.`,'The end')}
+ if(S.over&&S.colony&&!S.colony.out){S.colony.out=1;if(!(S.colony.where==='the moon'&&S.cause==='engulfed')){S.flags.lifeboat=1;note(S,'life',`${S.name} is gone, but the ${S.colony.by} colony on ${S.colony.where} lives on.`,'The colony lives on')}}
  if(S.t%10===0||S.over){if(!S.hist)S.hist=[];const r=(v,k)=>Math.round(v*k)/k;S.hist.push([S.t,Math.round(S.T),r(Math.log10(S.co2),100),r(S.o2,1000),S.ocean<0.003?0:r(S.oceanFrac,100),r(S.ice,100),S.bio>=1?r(Math.log10(S.bio),100):0,S.stage,r(S.landFrac,100),r(S.oz??0,100)])}}
 
 function canUse(S,k){const P=POWERS[k];if(S.over)return'The story is over';const nd=needs(S,k);if(nd)return nd;if(S.t<20)return'The planet is still forming';if(S.energy<P.c)return`Needs ${P.c} energy`;
@@ -950,7 +1045,7 @@ function era(S){const st=star(S);
 function odds(S){const c=S.civ;if(!c)return'';if(c.kind==='occupied')return`The ${S.species} live under ${c.by} occupation. The ${c.by} are ${c.plan==='mine'?'strip-mining the planet':c.plan==='terraform'?'reshaping the climate to suit themselves':'keeping it as a nature reserve'}. Odds of a successful uprising: ${Math.round(c.reb*100)}%.`;if(c.kind==='stay')return`The ${S.species} are tending ${S.name} as its stewards.`;const w=c.w||{stars:.5,fell:.5,stay:0,fade:0},tot=w.stars+w.fell+w.stay+w.fade;
  return`The ${S.species} are ${c.trait||'a mystery'}. Their odds: `+['stars','stay','fell','fade'].filter(k=>w[k]>0).map(k=>`${FATE[k]} ${Math.round(w[k]/tot*100)}%`).join(', ')+'.'}
 function hint(S){const n=S.stage+1;if(n>9)return odds(S);return`Next: ${STAGES[n][0].toLowerCase()}. Needs ${NEED[n]}.`+(S.nudge>S.t?' Evolution is nudged.':'')}
-return{cmEnd,guardUp,AGES,civTick,resolveC,resolveW,handBack,cardView,invOdds,resolveI,defOdds,resolveA,rs,odds,STARS,SIZES,WATERS,STAGES,POWERS,TW,TH,create,step,star,makeWorld,heights,sea,power,canUse,resolve,era,hint,nameGen,clamp}
+return{WONDERS,FOCI,DIPL,wonOn,wonHas,wonBuild,dipl,dipReady,natList,civAlive,cmEnd,guardUp,AGES,civTick,resolveC,resolveW,handBack,cardView,invOdds,resolveI,defOdds,resolveA,rs,odds,STARS,SIZES,WATERS,STAGES,POWERS,TW,TH,create,step,star,makeWorld,heights,sea,power,canUse,resolve,era,hint,nameGen,clamp}
 })();
 /*SIM-END*/
 
@@ -1050,7 +1145,7 @@ function moon(R,X0,Y0,front){if(!S||!S.moons)return;for(const mo of S.moons){con
  const C=[['#dedad2','#86827b','#252422'],['#d8c7b0','#8a7560','#2a221b'],['#cfcfcf','#707070','#1f1f1f']][mo.c||0];
  const g=cx.createRadialGradient(x-mr*0.45,y-mr*0.45,mr*0.1,x,y,mr*1.15);g.addColorStop(0,C[0]);g.addColorStop(0.65,C[1]);g.addColorStop(1,C[2]);cx.fillStyle=g;cx.beginPath();
  if(mo.k==='small')cx.ellipse(x,y,mr*1.18,mr*0.84,0.6,0,TAU);else cx.arc(x,y,mr,0,TAU);cx.fill();
- if(mo.k==='big'&&civLevel()>=5){const bs=Math.max(1.5,mr*0.1);cx.fillStyle='rgba(255,215,150,0.95)';cx.beginPath();cx.arc(x+mr*0.38,y+mr*0.28,bs,0,TAU);cx.fill();cx.fillStyle='rgba(255,215,150,0.25)';cx.beginPath();cx.arc(x+mr*0.38,y+mr*0.28,bs*2.6,0,TAU);cx.fill()}}}
+ if(mo.k==='big'&&(civLevel()>=5||(S.colony&&S.colony.where==='the moon'&&!S.colony.out))){if(S.colony&&S.colony.where==='the moon'){cx.fillStyle='rgba(255,225,170,0.9)';for(const[dx,dy]of[[-0.3,0.1],[0.05,-0.32],[-0.1,0.45]]){cx.beginPath();cx.arc(x+mr*dx,y+mr*dy,Math.max(1,mr*0.06),0,TAU);cx.fill()}}const bs=Math.max(1.5,mr*0.1);cx.fillStyle='rgba(255,215,150,0.95)';cx.beginPath();cx.arc(x+mr*0.38,y+mr*0.28,bs,0,TAU);cx.fill();cx.fillStyle='rgba(255,215,150,0.25)';cx.beginPath();cx.arc(x+mr*0.38,y+mr*0.28,bs*2.6,0,TAU);cx.fill()}}}
 function ring(R,X0,Y0,front){const rg=S&&S.ring;if(!rg)return;const age=(S.t-rg.t0)/rg.life,A=clamp(age<0.05?age/0.05:1-(age-0.05)/0.95,0,1);if(A<=0)return;
  cx.save();cx.translate(X0,Y0);cx.rotate(-0.38);cx.lineWidth=R*0.058;
  for(let i=0;i<5;i++){const rr=R*(1.18+i*0.072);cx.strokeStyle=`rgba(${222-i*8},${206-i*10},${178-i*12},${(0.5-i*0.06)*A})`;cx.beginPath();cx.ellipse(0,0,rr,rr*0.31,0,front?0:Math.PI,front?Math.PI:TAU);cx.stroke()}
@@ -1078,6 +1173,7 @@ function draw(dt){const w=cv.width,h=cv.height,m=Math.min(w,h);cx.drawImage(bg,0
   cx.strokeStyle=`rgba(255,196,107,${0.08+0.1*fr})`;cx.lineWidth=Math.max(1,m/700);cx.beginPath();cx.ellipse(X0,Y0,R*1.42,R*0.36,0,0,Math.PI);cx.stroke();
   for(let i=0;i<n;i++){const a=ma*0.35+i*TAU/n,x=X0+Math.cos(a)*R*1.42,y=Y0+Math.sin(a)*R*0.36,z=Math.sin(a);if(z<0&&Math.hypot(x-X0,y-Y0)<R)continue;
    const bl=0.55+0.45*Math.sin(ma*3+i*1.7);cx.fillStyle=`rgba(255,196,107,${(0.5+0.5*fr)*bl})`;cx.beginPath();cx.moveTo(x,y-sz);cx.lineTo(x+sz,y);cx.lineTo(x,y+sz);cx.lineTo(x-sz,y);cx.fill()}}
+ wonArt(R,X0,Y0,m,sx,sy);
  civArt(dt,R,X0,Y0,m);
  for(let i=anims.length-1;i>=0;i--){const a=anims[i];a.t+=dt;
   if(a.k==='nova'){const q=a.t/5;if(q>1){anims.splice(i,1);continue}const x=a.x*w,y=a.y*h,al=q<0.08?q/0.08:1-(q-0.08)/0.92,rr=m*0.05*(0.5+al),g=cx.createRadialGradient(x,y,0,x,y,rr);g.addColorStop(0,`rgba(235,240,255,${al})`);g.addColorStop(0.15,`rgba(200,215,255,${0.6*al})`);g.addColorStop(1,'rgba(150,170,255,0)');cx.fillStyle=g;cx.fillRect(x-rr,y-rr,rr*2,rr*2);cx.fillStyle=`rgba(240,245,255,${0.7*al})`;cx.fillRect(x-rr*1.6,y-0.6,rr*3.2,1.2);cx.fillRect(x-0.6,y-rr*1.6,1.2,rr*3.2);continue}
@@ -1331,7 +1427,12 @@ const ACH=[
  ['space','Space Age','Lead a civilization into the Space Age',s=>!!s.flags.space],
  ['guard','Old guard','A departed civilization\'s guardians stop 3 asteroids',s=>(s.guardTot||0)>=3],
  ['nuke','Mutually assured','A civilization destroys itself in nuclear war',s=>!!s.flags.nuke],
- ['rough','Rough neighborhood','Life lives through 10 mass extinctions',s=>s.ext>=10&&s.stage>0]];
+ ['rough','Rough neighborhood','Life lives through 10 mass extinctions',s=>s.ext>=10&&s.stage>0],
+ ['ruin','Archaeologist','Dig up the ruins of an earlier civilization',s=>(s.dug||0)>=1],
+ ['wonder3','Wonders of the world','Build 3 wonders on one planet',s=>!!s.won&&Object.keys(s.won).length>=3],
+ ['lifeboat','Lifeboat','A colony carries its species through disaster',s=>!!s.flags.lifeboat],
+ ['united','One world','Unite the rival nations',s=>!!s.flags.united],
+ ['ally','Friends in high places','Win an alliance with alien visitors',s=>!!s.flags.ally]];
 let ACHD=LS.get('planetsim.ach',{});if(!ACHD||typeof ACHD!=='object')ACHD={};
 function checkAch(){if(!S)return;for(const[id,n,d,f]of ACH){if(ACHD[id])continue;let ok=false;try{ok=f(S)}catch(e){}
  if(ok){ACHD[id]=new Date().toLocaleDateString();LS.set('planetsim.ach',ACHD);toast({k:'you',title:'Achievement: '+n,m:d});sndChime(1)}}}
@@ -1383,6 +1484,13 @@ $('snd').onclick=()=>{try{if(!AC&&!sndInit()){toast({k:'you',title:'No sound',m:
 
 /* ---------- stations and rockets ---------- */
 let rockets=[],nextLaunch=2;
+function wonArt(R,X0,Y0,m,sx,sy){if(!S||!S.won)return;
+ if(SIM.wonOn(S,'shield')){const p=0.5+0.5*Math.sin(ma*1.7);cx.lineWidth=Math.max(1,m/320);cx.strokeStyle=`rgba(140,200,255,${0.16+0.1*p})`;cx.beginPath();cx.arc(X0,Y0,R*1.075,0,TAU);cx.stroke();
+  const g=cx.createRadialGradient(X0,Y0,R*1.0,X0,Y0,R*1.1);g.addColorStop(0,'rgba(140,200,255,0)');g.addColorStop(0.75,`rgba(140,200,255,${0.05+0.04*p})`);g.addColorStop(1,'rgba(140,200,255,0)');cx.fillStyle=g;cx.beginPath();cx.arc(X0,Y0,R*1.1,0,TAU);cx.fill()}
+ if(SIM.wonOn(S,'elevator')){const x0=X0+R*0.995,x1=X0+R*1.8;cx.strokeStyle='rgba(225,232,250,0.55)';cx.lineWidth=Math.max(1,m/600);cx.beginPath();cx.moveTo(x0,Y0);cx.lineTo(x1,Y0);cx.stroke();
+  const s=Math.max(2,m/170);cx.fillStyle='#dfe6f5';cx.fillRect(x1-s/2,Y0-s/2,s,s);const q=(ma*0.25)%1,cxp=x0+(x1-x0)*q;cx.fillStyle='rgba(255,210,140,0.95)';cx.beginPath();cx.arc(cxp,Y0,Math.max(1.2,m/500),0,TAU);cx.fill()}
+ if(SIM.wonOn(S,'dyson')){for(let i=0;i<60;i++){const a=i*0.37+ma*(0.05+(i%5)*0.012),rr=m*(0.07+(i%7)*0.013),x=sx+Math.cos(a)*rr,y=sy+Math.sin(a)*rr*0.8,b=0.35+0.65*Math.max(0,Math.sin(ma*2+i*1.9));const z=Math.max(1.6,m/300);cx.fillStyle=b>0.9?'rgba(255,250,230,0.95)':'rgba(30,22,14,0.75)';cx.fillRect(x-z,y-z/3,z*2,z*0.66)}}}
+
 function civLevel(){if(!S)return 0;if(S.cm)return S.cm.age;if(S.civ&&S.civ.kind==='stay')return 5;return 0}
 function stationCount(){const lv=civLevel();return lv>=5?2:lv>=4?1:0}
 function stationPos(i,R,X0,Y0){const a=ma*(0.9+i*0.35)+i*2.1,r=1.3+i*0.12,inc=0.3-i*0.08;return{x:X0+Math.cos(a)*R*r,y:Y0+Math.sin(a)*R*r*inc-Math.cos(a)*R*0.06,z:Math.sin(a)}}
@@ -1418,7 +1526,7 @@ function civUI(){const cm=S&&S.cm,cv=S&&S.civ&&S.stage>=9?S.civ:null;$('t-cv').h
  if(!cm)civTabShown=false;
  if(!cm&&!cv){if($('t-cv').getAttribute('aria-selected')==='true')$('t-ov').click();return}
  if(cm&&!civTabShown){civTabShown=true;$('t-cv').click()}
- for(const id of['cvhow','cvpri','cvhand'])$(id).hidden=!cm;$('cvinfo').hidden=!!cm;
+ for(const id of['cvhow','cvpri','cvhand','cvwon'])$(id).hidden=!cm;if(!cm)$('cvworld').hidden=true;$('cvinfo').hidden=!!cm;
  {const r=cm&&cm.res;$('cvres').hidden=!r;if(r){$('cvrt').textContent=r.t;$('cvrm').textContent=r.m;$('cvrm').hidden=!r.m;$('cvrd').textContent=r.d;$('cvrd').hidden=!r.d;$('cvres').querySelector('.cvres').classList.toggle('bad',!!r.bad)}}
  if(!cm){const k=cv.kind||'young',since=S.t-(cv.st||cv.t0),yr=since>=1000?(since/1000).toFixed(2)+' billion years':Math.max(1,Math.round(since))+' million years';
   $('cvname').textContent=S.species;$('cvages').hidden=k!=='stay';[...$('cvages').children].forEach(p=>{p.className='on'});
@@ -1426,6 +1534,7 @@ function civUI(){const cm=S&&S.cm,cv=S&&S.civ&&S.stage>=9?S.civ:null;$('t-cv').h
   setBar('ipop',Math.log10(Math.max(1,cv.pop||0))/10.1,fmtPop(cv.pop||0));
   const rows=[['Status',k==='stay'?'Stewards':k==='occupied'?'Occupied':'Young civilization']];if(cv.trait)rows.push(['Personality',cv.trait]);
   if(k==='occupied')rows.push(['Occupiers',cv.by],['Their plan',cv.plan==='mine'?'Strip-mining':cv.plan==='terraform'?'Terraforming':'Nature reserve']);
+  {const ws=SIM.WONDERS.filter(W=>S.won&&S.won[W.id]&&S.won[W.id].by===S.species).map(W=>W.n);if(ws.length)rows.push(['Wonders',ws.join(', ')]);if(S.colony&&S.colony.by===S.species)rows.push(['Colony',S.colony.where.replace(/^the /,'The ')])}
   rows.push(['Asteroids stopped',String(S.defl||0)]);if(k==='stay')rows.push(['Orbit nudges',String(cv.tows||0)]);
   const G=$('iinfo');G.textContent='';for(const[a,b]of rows){const d=document.createElement('div'),x=document.createElement('span'),y=document.createElement('b');x.textContent=a;y.textContent=b;d.append(x,y);G.append(d)}
   $('iodds').textContent=k==='stay'?'They guard the planet from asteroids, pull carbon from the sky when it runs hot, and tow it outward as the star brightens.':SIM.odds(S);return}
@@ -1437,7 +1546,35 @@ function civUI(){const cm=S&&S.cm,cv=S&&S.civ&&S.stage>=9?S.civ:null;$('t-cv').h
  setBar('ctech',cm.tech/100,cm.age<5?Math.round(cm.tech)+'% to '+SIM.AGES[cm.age+1].replace(' Age',''):cm.fin?'The stars':Math.round(cm.tech)+'%');
  setBar('char',cm.har/100,Math.round(cm.har)+' / 100',col(cm.har));setBar('ceco',cm.eco/100,Math.round(cm.eco)+' / 100',col(cm.eco));setBar('csec',cm.sec/100,Math.round(cm.sec)+' / 100');
  const cl=S.T<8?8-S.T:S.T>28?S.T-28:0;setBar('cclim',Math.min(1,cl/10),cl<=0?'Mild':S.T>28?'Too hot':'Too cold',cl>3?'#ff6a3d':'#ffb35c');
- const sl=cm.sl,tot=(sl.grow+sl.sci+sl.nat+sl.def)||1;for(const k of['grow','sci','nat','def']){$('o-'+k).textContent=Math.round(sl[k]/tot*100)+'%';const el=$('sl-'+k);if(document.activeElement!==el&&+el.value!==sl[k])el.value=sl[k]}}
+ const sl=cm.sl,tot=(sl.grow+sl.sci+sl.nat+sl.def)||1;for(const k of['grow','sci','nat','def']){$('o-'+k).textContent=Math.round(sl[k]/tot*100)+'%';const el=$('sl-'+k);if(document.activeElement!==el&&+el.value!==sl[k])el.value=sl[k]}
+ civX(cm)}
+let wKey='',wEls={};
+function civX(cm){
+ const nat=cm.ten!=null||!!cm.united;$('cvnat').hidden=!nat;
+ if(nat){if(cm.united){setBar('cten',0,'United');$('cvnatn').textContent=`${SIM.natList(cm).replace(/^t/,'T')} are now one world.`;$('cvdip').hidden=true;$('cvdipw').textContent=''}
+  else{setBar('cten',cm.ten/100,Math.round(cm.ten)+'%',cm.ten>=85?'#ff6a3d':cm.ten>=60?'#ffb35c':'#9fcbff');$('cvnatn').textContent=`Rival nations: ${SIM.natList(cm)}. Above 85% they come to the brink. At 100% it's war.`;$('cvdip').hidden=false;
+   if(!$('cvdip').children.length)for(const k in SIM.DIPL){const D=SIM.DIPL[k],b=document.createElement('button'),l=document.createElement('b'),sm=document.createElement('small');l.textContent=D.n;sm.textContent=D.d;b.append(l,sm);b.onclick=()=>{if(S&&S.cm&&SIM.dipl(S,k))ui()};$('cvdip').append(b)}
+   const rd=SIM.dipReady(cm);for(const b of $('cvdip').children)b.disabled=!rd;$('cvdipw').textContent=rd?'':`Next move in ${Math.ceil(400-(cm.yrs-cm.dipY))} years.`}}
+ const rows=[];
+ if(S.colony&&S.colony.by===S.species)rows.push(['Colony',`${S.colony.where.replace(/^the /,'The ')}, ${fmtPop(S.colony.pop)}`]);
+ if(cm.ally)rows.push(['Allies',`The ${cm.ally.nm}`]);
+ if(cm.flags.lesson)rows.push(['Lessons','From old ruins']);
+ if(S.ruins&&S.ruins.length)rows.push(['Ruins found',`${S.ruins.filter(r=>r.found).length} of ${S.ruins.length}`]);
+ const F=$('cvfacts');F.textContent='';for(const[a,b]of rows){const d=document.createElement('div'),x=document.createElement('span'),y=document.createElement('b');x.textContent=a;y.textContent=b;d.append(x,y);F.append(d)}
+ F.hidden=!rows.length;$('cvworld').hidden=!nat&&!rows.length;
+ const fo=cm.focus||'';for(const b of $('cvfoc').children)b.setAttribute('aria-pressed',b.dataset.f===fo);$('cvfocd').textContent=fo?SIM.FOCI[fo].d:'No research focus. Pick one to shape what they get good at.';
+ const key=[cm.age,cm.wb?cm.wb.id:'',Object.keys(S.won||{}).map(k=>k+S.won[k].by).join(','),S.species].join('|');
+ if(key!==wKey){wKey=key;wEls={};const L=$('cvwl');L.textContent='';
+  for(const W of SIM.WONDERS){const r=document.createElement('div');r.className='wrow';const tx=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small');b.textContent=W.n;sm.textContent=W.d;tx.append(b,sm);r.append(tx);
+   const mine=SIM.wonHas(S,W.id);
+   if(mine){const s=document.createElement('span');s.className='ws ok';s.textContent='Built';r.append(s)}
+   else if(cm.wb&&cm.wb.id===W.id){const bar=document.createElement('div');bar.className='wbar';const i=document.createElement('i');bar.append(i);tx.append(bar);const s=document.createElement('span');s.className='ws';r.append(s);wEls={i,s}}
+   else if(cm.age<W.age){const s=document.createElement('span');s.className='ws';s.textContent=SIM.AGES[W.age].replace(' Age','');r.append(s)}
+   else{const bt=document.createElement('button');bt.textContent='Build';bt.disabled=!!cm.wb;bt.onclick=()=>{if(S&&S.cm&&SIM.wonBuild(S,W.id)){wKey='';ui()}};r.append(bt)}
+   L.append(r)}}
+ if(cm.wb&&wEls.i){wEls.i.style.width=Math.min(100,cm.wb.p/cm.wb.need*100)+'%';wEls.s.textContent=Math.max(0,Math.ceil(cm.wb.need-cm.wb.p)).toLocaleString()+' yrs'}}
+$('cvfoc').onclick=e=>{const b=e.target.closest('button');if(!b||!S||!S.cm)return;S.cm.focus=b.dataset.f||null;civUI()};
+
 function showCard(){const v=SIM.cardView(S,S.cm.card),C=$('copts');$('cage').textContent=`The ${S.species} · ${SIM.AGES[S.cm.age]}`;$('csheeth').textContent=v.t;$('csheetm').textContent=v.d;C.textContent='';
  v.o.forEach((o,i)=>{const b=document.createElement('button'),l=document.createElement('b'),sm=document.createElement('small');l.textContent=o.l;sm.textContent=o.h||'';b.append(l,sm);if(o.fx&&o.fx.energy&&S.energy<o.fx.energy)b.disabled=true;b.onclick=()=>{SIM.resolveC(S,i);$('csheet').hidden=true;ui()};C.append(b)});
  $('csheet').hidden=false;sndChime(0);C.firstChild&&C.firstChild.focus({preventScroll:true})}
