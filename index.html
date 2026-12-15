@@ -255,6 +255,11 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
 .sum div{border-top:1px solid var(--line);padding-top:8px}
 .sum b{display:block;font:700 22px/1.15 Unbounded,Outfit,sans-serif}
 .sum span{color:var(--mut);font-size:14px}
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 16px}
+.sets div{display:flex;justify-content:space-between;gap:10px;font-size:15px;padding:5px 0;border-bottom:1px solid var(--line)}
+.sets span{color:var(--mut)}.sets b{font-weight:600;text-align:right}
+.fame li small{color:var(--mut);font-size:13px}
+.fame li button{flex:none}
 #epi{font-size:18px;color:#e9e2d4}
 .opts[data-f=star],.opts[data-f=day],.opts[data-f=moons]{grid-template-columns:repeat(2,minmax(0,1fr))}
 .opts.off{opacity:.4;pointer-events:none}
@@ -348,6 +353,7 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
   <p id="epi"></p>
   <p class="hint">Seed code <b class="code" id="ecode"></b></p>
   <div class="sum" id="sum"></div>
+  <div><h3 class="lab">Starting settings</h3><div class="sets" id="sets"></div></div>
   <div class="row"><button id="again" class="pri">Make a new planet</button><button id="eh">See full history</button><button id="look">Keep looking</button></div>
  </div>
 </div>
@@ -396,7 +402,7 @@ function note(S,k,m,title){S.log.unshift({t:S.t,k,m});if(S.log.length>1500)S.log
 
 function create(o){
  const M=SIZES[o.size].M,w=WATERS[o.water].w,st=STARS[o.star];
- const S={v:1,moons:[],moonMode:o.moons||'A',day0:+o.day||24,wob:0,ring:null,rings:0,oz:0,ozHole:false,locked:!!st.locked,pdefl:0,day:+o.day||24,vis:o.vis??1,visits:0,arng:(o.seed^0x5bd1e995)|0,pendingA:null,name:o.name||'Kepra',star:o.star,size:o.size,water:o.water,orbitMul:o.orbit,M,seed:o.seed|0,rng:o.seed|0,
+ const S={v:1,dis0:o.dis||1,vis0:o.vis??1,moons:[],moonMode:o.moons||'A',day0:+o.day||24,wob:0,ring:null,rings:0,oz:0,ozHole:false,locked:!!st.locked,pdefl:0,day:+o.day||24,vis:o.vis??1,visits:0,arng:(o.seed^0x5bd1e995)|0,pendingA:null,name:o.name||'Kepra',star:o.star,size:o.size,water:o.water,orbitMul:o.orbit,M,seed:o.seed|0,rng:o.seed|0,
   t:0,d:Math.sqrt(st.L0)*o.orbit,L:st.L0*0.7,flux:0.7,phase:'main',
   T:1700,Tint:2000,remelt:0,co2:6*Math.sqrt(M),n2:0.8*Math.sqrt(M),ch4:0,o2:0,o2sink:1,P:7,
   waterInv:w,ocean:0,oceanSince:-1,landFrac:0,oceanFrac:0,ice:0,albedo:0.3,runaway:false,
@@ -924,7 +930,7 @@ function ending(){endShown=true;const life=S.lifeStart>=0,ls=S.lifeStart/1000,le
  const star=S.civs.includes('stars'),stay=S.civs.includes('stay');let ep;
  if(S.cause==='engulfed')ep=`${S.name} ended inside its own star.`;else if(S.cause==='longrun')ep=`${S.name} still circles its red dwarf, which will burn for a trillion years more.`;else ep=`${S.name} ends as a cold cinder around a white dwarf.`;
  ep+=' '+(stay?`The ${S.species} tended it for as long as they could.`:star?`Somewhere out there, the ${S.species} still remember it.`:S.maxStage>=8?'Minds bloomed here, briefly, and then went out.':S.maxStage>=5?'It was a world of animals that never learned to look up.':S.maxStage>=1?'Only microbes ever knew this world.':'Nothing ever lived here. It was beautiful anyway.');
- $('epi').textContent=ep;$('ecode').textContent=S.code||'';if(!S.famed){S.famed=1;saveFame()}
+ $('epi').textContent=ep;{const G=$('sets');G.textContent='';for(const[k,v]of settingsOf(S)){const d=document.createElement('div'),a=document.createElement('span'),b=document.createElement('b');a.textContent=k;b.textContent=v;d.append(a,b);G.append(d)}}$('ecode').textContent=S.code||'';if(!S.famed){S.famed=1;saveFame()}
  const rows=[[(S.t/1000).toFixed(1)+' bn yrs','Lifetime'],[life?(le-ls).toFixed(1)+' bn yrs':'Never','Life lasted'],[SIM.STAGES[S.maxStage][0],'Highest life'],[S.peakBio>=1?fmtN(S.peakBio):'0','Peak species'],[S.ext+'','Mass extinctions'],[S.supers+'','Supercontinents'],[S.snows+'','Snowball freezes'],[S.civs.length+'','Civilizations'+(S.civs.length?' ('+[['stars','left'],['stay','stayed'],['fell','fell'],['fade','faded'],['conq','conquered']].map(([k,l])=>{const n=S.civs.filter(c=>c===k).length;return n?n+' '+l:''}).filter(Boolean).join(', ')+')':'')],[S.defl+'','Asteroids deflected'],[(S.visits||0)+'','Alien visits'],[(S.moons||[]).length+(S.rings?' · '+S.rings+' ring'+(S.rings>1?'s':''):''),'Moons at the end'],[S.used+'','Powers used']];
  const sm=$('sum');sm.textContent='';for(const[b,s]of rows){const d=document.createElement('div'),x=document.createElement('b'),y=document.createElement('span');x.textContent=b;y.textContent=s;d.append(x,y);sm.append(d)}
  $('end').hidden=false}
@@ -960,7 +966,10 @@ document.addEventListener('keydown',e=>{if(e.code==='Space'&&S&&$('setup').hidde
 const opt={star:'G',size:'E',water:'M',dis:'1',day:'24',vis:'1',moons:'A'};
 function syncDay(){const off=opt.star==='M';document.querySelector('.opts[data-f=day]').classList.toggle('off',off);document.querySelector('.opts[data-f=moons]').classList.toggle('off',off);$('daynote').hidden=!off}
 const rname=()=>SIM.nameGen(Math.random,['','a','is','on','ia','us','e','ar']);
-function orbLabel(){const v=+$('orb').value;$('orbo').textContent=v<0.87?'Scorching':v<0.95?'Warm':v<=1.07?'Goldilocks':v<=1.22?'Cool':'Icy'}
+const orbName=v=>v<0.87?'Scorching':v<0.95?'Warm':v<=1.07?'Goldilocks':v<=1.22?'Cool':'Icy';
+function orbLabel(){$('orbo').textContent=orbName(+$('orb').value)}
+function settingsOf(s){const D={0.35:'Calm',1:'Normal',2.5:'Wild'},V={0:'None',1:'Rare',3:'Frequent'},MO={A:'Random',O:'None',B:'One big moon',M:'Several small'},d=s.day0||24;
+ return[['Star',SIM.STARS[s.star]?SIM.STARS[s.star].name:s.star],['Orbit',`${orbName(s.orbitMul)} (${Math.round(s.orbitMul*100)}%)`],['Size',SIM.SIZES[s.size]?SIM.SIZES[s.size].name:s.size],['Water',SIM.WATERS[s.water]?SIM.WATERS[s.water].name:s.water],['Day length',s.locked?'Tidally locked':d>=1000?'40 days':d+' hours'],['Moons',s.locked?'None (locked)':MO[s.moonMode||'A']],['Disasters',D[s.dis0??s.dis??1]||'Normal'],['Alien visitors',V[s.vis0??s.vis??1]||'Rare']]}
 for(const g of document.querySelectorAll('.opts'))g.onclick=e=>{const b=e.target.closest('button');if(!b)return;opt[g.dataset.f]=b.dataset.v;for(const x of g.children)x.setAttribute('aria-pressed',x===b);syncDay()};
 function setOpts(){for(const g of document.querySelectorAll('.opts'))for(const x of g.children)x.setAttribute('aria-pressed',x.dataset.v===opt[g.dataset.f]);syncDay()}
 $('orb').oninput=orbLabel;
@@ -1047,14 +1056,14 @@ $('copy').onclick=async()=>{if(!S)return;try{await navigator.clipboard.writeText
 
 /* ---------- hall of fame ---------- */
 function saveFame(){const f=LS.get('planetsim.fame',[]);const life=S.lifeStart>=0?((S.lifeEnd>=0?S.lifeEnd:S.t)-S.lifeStart)/1000:0;
- f.unshift({n:S.name,c:S.code,max:S.maxStage,life:Math.round(life*10)/10,ext:S.ext,civs:S.civs.slice(),d:new Date().toLocaleDateString()});LS.set('planetsim.fame',f.slice(0,30))}
+ f.unshift({set:settingsOf(S).filter(([k])=>k!=='Alien visitors'&&k!=='Disasters').map(x=>x[1]).join(' · '),n:S.name,c:S.code,max:S.maxStage,life:Math.round(life*10)/10,ext:S.ext,civs:S.civs.slice(),d:new Date().toLocaleDateString()});LS.set('planetsim.fame',f.slice(0,30))}
 function renderFame(){const f=LS.get('planetsim.fame',[]),L=$('fame');L.textContent='';$('famen').textContent=f.length?`(${f.length})`:'';
  if(!Array.isArray(f)||!f.length){const li=document.createElement('li');li.className='empty';li.textContent='Finished planets show up here.';L.append(li);return}
  for(const e of f){const li=document.createElement('li'),t=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span'),btn=document.createElement('button');
   const st=SIM.STAGES[+e.max]?SIM.STAGES[+e.max][0]:'Unknown',nc=Array.isArray(e.civs)?e.civs.length:0;
-  b.textContent=String(e.n);s.textContent=`${st} · life ${Number(e.life)||0} bn yrs · ${Number(e.ext)||0} extinctions`+(nc?` · ${nc} civ${nc>1?'s':''}`:'');
+  b.textContent=String(e.n);s.textContent=`${st} · life ${Number(e.life)||0} bn yrs · ${Number(e.ext)||0} extinctions`+(nc?` · ${nc} civ${nc>1?'s':''}`:'');if(e.set){const sm=document.createElement('small');sm.textContent=String(e.set);t.append(sm)}
   btn.textContent='Replay';btn.onclick=()=>{if(applyCode(e.c)){$('nm').value=String(e.n).slice(0,18);$('setup').scrollTo({top:0,behavior:'smooth'})}};
-  t.append(b,s);li.append(t,btn);L.append(li)}}
+  t.prepend(b,s);li.append(t,btn);L.append(li)}}
 
 /* ---------- achievements ---------- */
 const ACH=[
