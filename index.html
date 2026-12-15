@@ -26,7 +26,7 @@ setInterval(psSave,5000);document.addEventListener('visibilitychange',()=>{if(do
 
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Planet simulator</title>
-<meta name="claude:search" content="A planet simulator game that follows one world from a molten ball of dust through its first oceans, microbes, oxygen, animals, forests, minds and the death of its star. Continents drift into supercontinents, asteroids and flood volcanoes cause mass extinctions, and you spend cosmic energy on comets, sparks of life, volcanoes, algae blooms orbit nudges and guiding young civilizations, an ozone layer that supernovas can strip, stellar flares, coronal mass ejections and auroras, multiple moons that collide or break into rings, aimed by tapping the planet, alien visitors you can welcome or turn away, invasions and alien occupation, a mode where you lead the civilization through the ages with priority sliders and decision cards, a choice of day length from 6 hours to 40 days, with red dwarf eyeball worlds, supernovas, rogue planets, a calm-to-wild disaster setting, seed codes, achievements, a hall of fame and an ambient soundscape. A rotating pixel planet on a starfield with live climate gauges, a timeline and scrubbable charts of the planet's whole history, like a god game or SimEarth.">
+<meta name="claude:search" content="A planet simulator game that follows one world from a molten ball of dust through its first oceans, microbes, oxygen, animals, forests, minds and the death of its star. Continents drift into supercontinents, asteroids and flood volcanoes cause mass extinctions, and you spend cosmic energy on comets, sparks of life, volcanoes, algae blooms orbit nudges and guiding young civilizations, an ozone layer that supernovas can strip, stellar flares, coronal mass ejections and auroras, multiple moons that collide or break into rings, aimed by tapping the planet, alien visitors you can welcome or turn away, invasions and alien occupation, a mode where you lead the civilization through the ages, with rockets, space stations and a moon base, with priority sliders and decision cards, a choice of day length from 6 hours to 40 days, with red dwarf eyeball worlds, supernovas, rogue planets, a calm-to-wild disaster setting, seed codes, achievements, a hall of fame and an ambient soundscape. A rotating pixel planet on a starfield with live climate gauges, a timeline and scrubbable charts of the planet's whole history, like a god game or SimEarth.">
 <style>
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#06080d;--panel:#0d1119;--card:#131926;--line:#202839;--ink:#efe9dd;--mut:#98a0b0;--acc:#ff6a3d;--life:#66d48a;--sea:#5bb8e0;--ice:#d3e8f6;--sand:#d9b98a}
 *{box-sizing:border-box;min-width:0}
@@ -223,7 +223,13 @@ button:disabled{opacity:.42;cursor:not-allowed}
  <div class="pips agep" id="cvages" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
  <p class="hint" id="cvage">–</p>
 </section>
-<section>
+<section id="cvinfo" hidden>
+ <h2 class="lab">Status</h2>
+ <div class="gauges"><div class="g wide"><div class="gh">Population<b id="v-ipop">–</b></div><div class="gb"><i id="b-ipop" style="background:var(--life)"></i></div></div></div>
+ <div class="sets" id="iinfo" style="margin-top:12px"></div>
+ <p class="hint" id="iodds" style="margin-top:10px"></p>
+</section>
+<section id="cvhow">
  <h2 class="lab">How they're doing</h2>
  <div class="gauges">
   <div class="g"><div class="gh">Population<b id="v-cpop">–</b></div><div class="gb"><i id="b-cpop" style="background:var(--life)"></i></div></div>
@@ -235,7 +241,7 @@ button:disabled{opacity:.42;cursor:not-allowed}
  </div>
  <p class="hint" style="margin-top:10px">If harmony or ecology hits zero, the civilization collapses. Watch the planet's air temperature too: past 33 °C or below 0 °C the species dies.</p>
 </section>
-<section>
+<section id="cvpri">
  <h2 class="lab">Priorities</h2>
  <div class="sliders">
   <div><label for="sl-grow">Growth <output id="o-grow">25%</output></label><input type="range" id="sl-grow" min="0" max="100" value="25"><small>More people, and industry once they get there. Costs ecology and harmony and pumps out CO₂.</small></div>
@@ -245,7 +251,7 @@ button:disabled{opacity:.42;cursor:not-allowed}
  </div>
  <p class="hint" style="margin-top:10px">At 1× about 60 years pass every second. The planet crawls along underneath.</p>
 </section>
-<section>
+<section id="cvhand">
  <button id="cvback">Hand back control</button>
  <p class="hint" style="margin-top:8px">They carry on without you, with odds based on how they're doing.</p>
 </section>
@@ -280,7 +286,7 @@ button:disabled{opacity:.42;cursor:not-allowed}
  <div class="row" style="margin-top:10px"><button id="copy">Copy seed code</button><button id="newp">New planet</button></div>
 </section>
 </div>
-<p class="ver">Planet simulator · version <span class="vnum" data-ver="11">11</span></p>
+<p class="ver">Planet simulator · version <span class="vnum" data-ver="13">13</span></p>
 </aside>
 </div>
 
@@ -365,7 +371,7 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
   <div class="fl"><label for="seedin">Seed code (optional)</label><div class="row seedrow"><input type="text" id="seedin" placeholder="GEM-100-NERA-1K4Z9X" autocomplete="off" spellcheck="false"><button id="seedgo">Use code</button></div><p class="hint" id="seedmsg"></p></div>
   <div class="row"><button id="rand">Randomize</button><button id="go" class="pri">Form the planet</button></div>
   <button id="back" hidden>Back to my planet</button>
-  <p class="ver">Version <span class="vnum">11</span></p>
+  <p class="ver">Version <span class="vnum">13</span></p>
   <details><summary>Past planets <span id="famen"></span></summary><ol class="fame" id="fame"></ol></details>
   <details><summary>Achievements <span id="achn"></span></summary><div class="ach" id="ach"></div></details>
  </div>
@@ -606,10 +612,11 @@ function life(S,dt){const T=S.t,Tc=S.T,since=T-S.stageAt[S.stage];
    else note(S,'life',`After ${yrs} million years the ${S.species} slowly dwindle, content and few, until no one is left. Forests swallow their cities.`,'They faded');
    S.civ=null;S.stage=7;S.stageAt[7]=T}}
  if(S.civ&&S.civ.kind==='occupied')occupation(S,dt);
+ if(S.civ&&!S.cm){const c=S.civ;if(c.pop==null)c.pop=c.kind==='occupied'?2e9:4e9;const cl=S.T<8?8-S.T:S.T>28?S.T-28:0,cap=(c.kind==='stay'?8e9:c.kind==='occupied'?(c.plan==='zoo'?1e9:3e8):6e9)*Math.max(0.05,1-cl*0.06)*clamp(S.bio/6e6,0.2,1);c.pop+=(cap-c.pop)*Math.min(1,dt/30)}
  if(S.civ&&S.civ.kind==='stay'){const c=S.civ;
   if(S.T>24&&S.co2>0.00025)S.co2*=0.97;if(S.T<12)S.co2*=1.06;
-  if(S.T<5&&T-c.mv>60){c.mv=T;S.d/=1.02;note(S,'life',`The ${S.species} nudge ${S.name} 2% closer to its star to fight off the cold.`)}
-  if(S.flux>1.02&&S.T>21&&T-c.mv>60){c.mv=T;S.d*=1.03;note(S,'life',`The ${S.species} tow ${S.name} 3% farther from its brightening star.`)}
+  if(S.T<5&&T-c.mv>60){c.mv=T;c.tows=(c.tows||0)+1;S.d/=1.02;note(S,'life',`The ${S.species} nudge ${S.name} 2% closer to its star to fight off the cold.`)}
+  if(S.flux>1.02&&S.T>21&&T-c.mv>60){c.mv=T;c.tows=(c.tows||0)+1;S.d*=1.03;note(S,'life',`The ${S.species} tow ${S.name} 3% farther from its brightening star.`)}
   if(S.phase!=='main'){note(S,'life',`As the star swells, the ${S.species} finally board their arks and leave. They tended ${S.name} for ${((T-c.st)/1000).toFixed(1)} billion years.`,'Farewell');S.civ=null;S.stage=7;S.stageAt[7]=T}}}
 
 /* ---------- disasters ---------- */
@@ -719,7 +726,7 @@ function resolveI(S,rally){const p=S.pendingI;if(!p)return;S.pendingI=null;const
  if(rally&&S.energy>=30){S.energy-=30;S.used++;o=Math.min(0.97,o+0.25);note(S,'you',`You rally the ${S.species}. Storms batter the invaders' landing sites and the defenders fight like never before.`)}
  if(rndA(S)<o){c.scars=(c.scars||0)+1;S.bio*=0.75;note(S,'alien',`The ${S.species} drive off the ${nm} at a terrible price. Their cities burn, but they are still free.`,'Invasion repelled')}
  else{const plan=['mine','terraform','zoo'][Math.floor(rndA(S)*3)],pref=plan==='terraform'?(rndA(S)<0.5?45:-4):null;S.occs=(S.occs||0)+1;S.flags.occ=1;
-  S.civ={kind:'occupied',by:nm,t0:S.t,dur:60+rndA(S)*240,plan,pref,reb:0.4,ys:c.st||c.t0};
+  S.civ={kind:'occupied',by:nm,t0:S.t,dur:60+rndA(S)*240,plan,pref,reb:0.4,pop:(c&&c.pop)||2e9,ys:c.st||c.t0};
   note(S,'alien',`The ${S.species} fall. The ${nm} occupy ${S.name}`+(plan==='mine'?' and start strip-mining its crust.':plan==='terraform'?` and start reshaping its climate to suit themselves, ${pref>0?'much hotter':'much colder'} than the natives can stand.`:' and keep it as a nature reserve, with the natives on display.'),'Conquered')}}
 function occupation(S,dt){const c=S.civ,T=S.t;
  if(c.plan==='mine'){S.bio*=Math.exp(-dt/500);if(rnd(S)<dt/40)S.spots.push({p:landPoint(S),r:0.05,k:'lava',t0:T,life:20})}
@@ -775,8 +782,8 @@ function cardView(S,card){const c=S.cm,A=c.age;let v;
   case'final':v={t:'The stars',d:'The {sp} can finally leave their home system for good.',o:[{l:'Leave for the stars',fx:{end:'stars',h:'Their story ends out there'}},{l:'Stay and tend {pl}',fx:{end:'stay',h:'They become stewards'}}]};break;
   default:v={t:'Quiet years',d:'Nothing much happens.',o:[{l:'Carry on',fx:{}}]}}
  v.t=fill(S,v.t,card);v.d=fill(S,v.d,card);v.o.forEach(x=>{x.l=fill(S,x.l,card);x.h=fxHint(x.fx)});return v}
-function cmEnd(S,o,msg,title){S.cm=null;S.cmEnds=(S.cmEnds||0)+1;const T=S.t;
- if(o==='stay'){if(!S.civ)S.civ={t0:T,dur:1e9,kind:'young'};if(S.stage<9){S.stage=9;S.stageAt[9]=T}S.civ.kind='stay';S.civ.mv=T;S.civ.st=T;S.civs.push('stay')}
+function cmEnd(S,o,msg,title){const c0=S.cm;S.cm=null;S.cmEnds=(S.cmEnds||0)+1;const T=S.t;
+ if(o==='stay'){if(!S.civ)S.civ={t0:T,dur:1e9,kind:'young'};if(S.stage<9){S.stage=9;S.stageAt[9]=T}S.civ.kind='stay';S.civ.mv=T;S.civ.st=T;S.civ.pop=c0?c0.pop:5e9;if(c0)S.civ.trait=c0.trait;S.civs.push('stay')}
  else{if(o==='nuke'){S.bio*=0.5;S.ext++;S.flags.nuke=1;S.civs.push('fell')}else S.civs.push(o);if(o==='stars')S.flags.piloted=1;S.civ=null;S.stage=7;S.stageAt[7]=T}
  note(S,o==='fell'||o==='nuke'||o==='fade'?'disaster':'life',msg,title)}
 function cfx(S,fx){const c=S.cm;if(!fx||!c)return;
@@ -794,7 +801,7 @@ function cfx(S,fx){const c=S.cm;if(!fx||!c)return;
   else{note(S,'alien',`The ${nm} came to conquer. Their fleet turns toward ${S.name}.`,'Invasion');c.q.unshift({id:'invasion',nm,urgent:1})}}
  if(fx.fight!=null){const nm=c.lastCard&&c.lastCard.nm||'invaders';if(rnd(S)<fx.fight){c.pop*=0.75;c.har=Math.max(0,c.har-10);c.sec=Math.min(100,c.sec+5);note(S,'alien',`The ${S.species} drive off the ${nm} at a terrible price. Their cities burn, but they are still free.`,'Invasion repelled')}else fx.surrender=1}
  if(fx.surrender){const nm=c.lastCard&&c.lastCard.nm||'invaders',plan=['mine','terraform','zoo'][Math.floor(rndA(S)*3)],pref=plan==='terraform'?(rndA(S)<0.5?45:-4):null;S.cm=null;S.occs=(S.occs||0)+1;S.flags.occ=1;if(S.stage<9){S.stage=9;S.stageAt[9]=S.t}
-  S.civ={kind:'occupied',by:nm,t0:S.t,dur:60+rndA(S)*240,plan,pref,reb:0.4};note(S,'alien',`The ${S.species} fall. The ${nm} occupy ${S.name}`+(plan==='mine'?' and start strip-mining its crust.':plan==='terraform'?` and start reshaping its climate to suit themselves.`:' and keep it as a nature reserve, with the natives on display.'),'Conquered')}}
+  S.civ={kind:'occupied',by:nm,t0:S.t,dur:60+rndA(S)*240,plan,pref,reb:0.4,pop:(c&&c.pop)||2e9};note(S,'alien',`The ${S.species} fall. The ${nm} occupy ${S.name}`+(plan==='mine'?' and start strip-mining its crust.':plan==='terraform'?` and start reshaping its climate to suit themselves.`:' and keep it as a nature reserve, with the natives on display.'),'Conquered')}}
 function drawCard(S){const c=S.cm,P=CARDS.filter(x=>x.age===c.age&&!c.used[x.id]&&(!x.cond||x.cond(S,c)));if(!P.length)return null;const x=P[Math.floor(rnd(S)*P.length)];c.used[x.id]=1;return{id:x.id}}
 function civStep(S,y){const c=S.cm,A=c.age,sl=c.sl,tot=(sl.grow+sl.sci+sl.nat+sl.def)||1,g=sl.grow/tot,sc=sl.sci/tot,na=sl.nat/tot,de=sl.def/tot,tr=TRB[c.trait]||TRB.curious,k=y/100;
  c.yrs+=y;const ps=clamp(Math.log10(Math.max(10,c.pop))/9.5,0.2,1.2);
@@ -807,7 +814,7 @@ function civStep(S,y){const c=S.cm,A=c.age,sl=c.sl,tot=(sl.grow+sl.sci+sl.nat+sl
  c.sec+=((de*130+A*4+tr.s)-c.sec)*Math.min(1,k*0.1);
  if(A>=2){const ind=[0,0,1,1.2,0.7,0.3][A];S.co2=Math.min(120,S.co2*(1+0.03*ind*(0.3+1.7*g)*(1-0.6*na)*ps*k))}
  S.bio*=Math.exp(-0.002*dmg*k);
- if(c.tech>=100){if(A<5){c.age++;c.tech=0;if(c.age===1&&S.stage<9)advance(S,9);if(c.age===5)S.flags.space=1;note(S,'life',`The ${S.species} enter the ${AGES[c.age]}.`,AGES[c.age])}else if(!c.fin){c.fin=1;c.q.unshift({id:'final',urgent:1})}}
+ if(c.tech>=100){if(A<5){c.age++;c.tech=0;if(c.age===1&&S.stage<9)advance(S,9);if(c.age===5)S.flags.space=1;if(c.age===4)note(S,'life',`The ${S.species} assemble their first space station in orbit.`);if(c.age===5)note(S,'life',`The ${S.species} build a great ring station`+((S.moons||[]).some(m=>m.k==='big')?' and a base on the moon.':'.'));note(S,'life',`The ${S.species} enter the ${AGES[c.age]}.`,AGES[c.age])}else if(!c.fin){c.fin=1;c.q.unshift({id:'final',urgent:1})}}
  if(c.har<=0){cmEnd(S,c.flags.arms&&A>=3?'nuke':'fell',c.flags.arms&&A>=3?`Hatred boils over and the missiles fly. The ${S.species} burn their own civilization.`:`The ${S.species} tear themselves apart in civil war. Their cities fall silent.`,c.flags.arms&&A>=3?'Nuclear war':'Collapse');return}
  if(c.eco<=0){cmEnd(S,'fell',`The ${S.species} have stripped their world bare. Their civilization collapses into famine and war.`,'Collapse');return}
  if(c.pop<200){cmEnd(S,'fade',`The last few ${S.species} die out.`,'They faded');return}
@@ -1013,7 +1020,8 @@ function moon(R,X0,Y0,front){if(!S||!S.moons)return;for(const mo of S.moons){con
  const ad=1.2+(mo.a-1.25)*0.4,x=X0+Math.cos(an)*R*ad,y=Y0+Math.sin(an)*R*ad*0.17-Math.cos(an)*R*ad*0.08,mr=R*(mo.k==='big'?0.16:mo.k==='mid'?0.11:0.05+0.07*mo.r)*(1+0.1*z);
  const C=[['#dedad2','#86827b','#252422'],['#d8c7b0','#8a7560','#2a221b'],['#cfcfcf','#707070','#1f1f1f']][mo.c||0];
  const g=cx.createRadialGradient(x-mr*0.45,y-mr*0.45,mr*0.1,x,y,mr*1.15);g.addColorStop(0,C[0]);g.addColorStop(0.65,C[1]);g.addColorStop(1,C[2]);cx.fillStyle=g;cx.beginPath();
- if(mo.k==='small')cx.ellipse(x,y,mr*1.18,mr*0.84,0.6,0,TAU);else cx.arc(x,y,mr,0,TAU);cx.fill()}}
+ if(mo.k==='small')cx.ellipse(x,y,mr*1.18,mr*0.84,0.6,0,TAU);else cx.arc(x,y,mr,0,TAU);cx.fill();
+ if(mo.k==='big'&&civLevel()>=5){const bs=Math.max(1.5,mr*0.1);cx.fillStyle='rgba(255,215,150,0.95)';cx.beginPath();cx.arc(x+mr*0.38,y+mr*0.28,bs,0,TAU);cx.fill();cx.fillStyle='rgba(255,215,150,0.25)';cx.beginPath();cx.arc(x+mr*0.38,y+mr*0.28,bs*2.6,0,TAU);cx.fill()}}}
 function ring(R,X0,Y0,front){const rg=S&&S.ring;if(!rg)return;const age=(S.t-rg.t0)/rg.life,A=clamp(age<0.05?age/0.05:1-(age-0.05)/0.95,0,1);if(A<=0)return;
  cx.save();cx.translate(X0,Y0);cx.rotate(-0.38);cx.lineWidth=R*0.058;
  for(let i=0;i<5;i++){const rr=R*(1.18+i*0.072);cx.strokeStyle=`rgba(${222-i*8},${206-i*10},${178-i*12},${(0.5-i*0.06)*A})`;cx.beginPath();cx.ellipse(0,0,rr,rr*0.31,0,front?0:Math.PI,front?Math.PI:TAU);cx.stroke()}
@@ -1036,6 +1044,7 @@ function draw(dt){const w=cv.width,h=cv.height,m=Math.min(w,h);cx.drawImage(bg,0
  if(aur>0.02&&S.field){for(const[an,k]of[[Math.atan2(0.88,0.35),1],[Math.atan2(-0.88,-0.35),0.3]]){const g=cx.createRadialGradient(X0,Y0,R*0.96,X0,Y0,R*1.17),A=aur*k;g.addColorStop(0,`rgba(90,255,170,${0.8*A})`);g.addColorStop(0.45,`rgba(120,255,190,${0.45*A})`);g.addColorStop(0.75,`rgba(200,120,255,${0.18*A})`);g.addColorStop(1,'rgba(90,255,170,0)');cx.fillStyle=g;for(let j=0;j<14;j++){const a0=an-0.85+j*1.7/14,a1=a0+1.7/14+0.01;cx.globalAlpha=Math.sin(Math.PI*(j+0.5)/14)**1.5;cx.beginPath();cx.arc(X0,Y0,R*1.17,a0,a1);cx.arc(X0,Y0,R*0.96,a1,a0,true);cx.closePath();cx.fill()}cx.globalAlpha=1}}
  ring(R,X0,Y0,true);moon(R,X0,Y0,true);
  {const ns=S.cm?Math.max(0,S.cm.age-2)*6:(S.civ&&S.civ.kind==='stay'?14:0),sz=Math.max(1.5,m/320);cx.fillStyle='rgba(235,245,255,0.9)';for(let i=0;i<ns;i++){const a=ma*(1.6+(i%3)*0.45)+i*2.4,inc=0.12+(i%5)*0.13,x=X0+Math.cos(a)*R*1.1,y=Y0+Math.sin(a)*R*1.1*inc-Math.cos(a)*R*0.05,z=Math.sin(a);if(z<0&&Math.hypot(x-X0,y-Y0)<R)continue;cx.fillRect(x-sz/2,y-sz/2,sz,sz)}}
+ civArt(dt,R,X0,Y0,m);
  for(let i=anims.length-1;i>=0;i--){const a=anims[i];a.t+=dt;
   if(a.k==='nova'){const q=a.t/5;if(q>1){anims.splice(i,1);continue}const x=a.x*w,y=a.y*h,al=q<0.08?q/0.08:1-(q-0.08)/0.92,rr=m*0.05*(0.5+al),g=cx.createRadialGradient(x,y,0,x,y,rr);g.addColorStop(0,`rgba(235,240,255,${al})`);g.addColorStop(0.15,`rgba(200,215,255,${0.6*al})`);g.addColorStop(1,'rgba(150,170,255,0)');cx.fillStyle=g;cx.fillRect(x-rr,y-rr,rr*2,rr*2);cx.fillStyle=`rgba(240,245,255,${0.7*al})`;cx.fillRect(x-rr*1.6,y-0.6,rr*3.2,1.2);cx.fillRect(x-0.6,y-rr*1.6,1.2,rr*3.2);continue}
   if(a.k==='rogue'){const q=a.t/4.5;if(q>1){anims.splice(i,1);continue}const x=-m*0.1+q*(w+m*0.2),y=h*(0.07+0.05*Math.sin(q*3)),rr=m*0.045;cx.fillStyle='#0b0d12';cx.beginPath();cx.arc(x,y,rr,0,TAU);cx.fill();cx.strokeStyle='rgba(255,200,160,0.55)';cx.lineWidth=Math.max(1,m/400);cx.beginPath();cx.arc(x,y,rr,Math.PI*0.9,Math.PI*1.6);cx.stroke();continue}
@@ -1043,6 +1052,7 @@ function draw(dt){const w=cv.width,h=cv.height,m=Math.min(w,h);cx.drawImage(bg,0
    if(a.t<1.4){const e=1-(1-a.t/1.4)**3;x=w+m*0.1+(x-w-m*0.1)*e;y=-m*0.05+(y+m*0.05)*e;z=1}
    if(a.ex!=null){const q=(a.t-a.ex)/1.4;if(q>1){anims.splice(i,1);continue}const e=q*q;x+=(-m*0.2-x)*e;y+=(-m*0.15-y)*e;z=1}
    if(z<0&&Math.hypot(x-g.X0,y-g.Y0)<g.R)continue;drawShip(x,y,m*0.028,a.c,a.t);continue}
+  if(a.k==='dock'){const q=a.t/0.6;if(q>1){anims.splice(i,1);continue}const rr=m*(a.land?0.012:0.018)*(0.4+q);const g=cx.createRadialGradient(a.x,a.y,0,a.x,a.y,rr);g.addColorStop(0,`rgba(${a.land?'255,220,170':'210,235,255'},${0.9*(1-q)})`);g.addColorStop(1,'rgba(200,220,255,0)');cx.fillStyle=g;cx.beginPath();cx.arc(a.x,a.y,rr,0,TAU);cx.fill();continue}
   if(a.k==='cme'){const q=a.t/1.1;if(q>1){anims.splice(i,1);continue}const sx=w*0.03,sy=h*0.05,rr=Math.hypot(w,h)*q,pg=planetGeom();cx.strokeStyle=`rgba(255,170,110,${0.4*(1-q)})`;cx.lineWidth=m*0.035*(1-q*0.6);cx.beginPath();cx.arc(sx,sy,rr,0,TAU);cx.stroke();if(!a.hit&&rr>Math.hypot(pg.X0-sx,pg.Y0-sy)-pg.R){a.hit=1;if(a.a)aur=1}continue}
   if(a.k==='flare'){const q=a.t/1.4;if(q>1){anims.splice(i,1);continue}const g=cx.createRadialGradient(w*0.03,h*0.05,0,w*0.03,h*0.05,m*0.7);g.addColorStop(0,`rgba(255,190,150,${0.7*(1-q)})`);g.addColorStop(1,'rgba(255,120,80,0)');cx.fillStyle=g;cx.fillRect(0,0,w,h);continue}
   const p=clamp(a.t/0.45,0,1);
@@ -1318,13 +1328,55 @@ function sndChime(kind){if(!SN||!sndOn)return;const t=AC.currentTime,fs=kind===1
 $('snd').onclick=()=>{try{if(!AC&&!sndInit()){toast({k:'you',title:'No sound',m:'This browser has no Web Audio.'});return}if(AC.state==='suspended')AC.resume();
  sndOn=!sndOn;$('snd').setAttribute('aria-pressed',sndOn);$('snd').textContent=sndOn?'Sound on':'Sound';sndUpdate()}catch(e){toast({k:'you',title:'No sound',m:'Your browser blocked audio here.'})}};
 
+
+/* ---------- stations and rockets ---------- */
+let rockets=[],nextLaunch=2;
+function civLevel(){if(!S)return 0;if(S.cm)return S.cm.age;if(S.civ&&S.civ.kind==='stay')return 5;return 0}
+function stationCount(){const lv=civLevel();return lv>=5?2:lv>=4?1:0}
+function stationPos(i,R,X0,Y0){const a=ma*(0.9+i*0.35)+i*2.1,r=1.3+i*0.12,inc=0.3-i*0.08;return{x:X0+Math.cos(a)*R*r,y:Y0+Math.sin(a)*R*r*inc-Math.cos(a)*R*0.06,z:Math.sin(a)}}
+function drawStation(x,y,s,big){cx.save();cx.translate(x,y);cx.rotate(-0.38);
+ if(big){cx.strokeStyle='rgba(217,221,230,0.9)';cx.lineWidth=Math.max(1,s*0.2);cx.beginPath();cx.ellipse(0,0,s*1.3,s*0.55,ma*0.6,0,TAU);cx.stroke()}
+ cx.fillStyle='#3d6db5';cx.fillRect(-s*2.5,-s*0.4,s*1.5,s*0.8);cx.fillRect(s*1,-s*0.4,s*1.5,s*0.8);
+ cx.strokeStyle='rgba(200,220,255,0.7)';cx.lineWidth=Math.max(0.5,s*0.08);cx.strokeRect(-s*2.5,-s*0.4,s*1.5,s*0.8);cx.strokeRect(s*1,-s*0.4,s*1.5,s*0.8);
+ cx.fillStyle='#d9dde6';cx.fillRect(-s*1,-s*0.12,s*2,s*0.24);cx.fillRect(-s*0.35,-s*0.6,s*0.7,s*1.2);
+ cx.fillStyle=(Math.floor(performance.now()/450)%2)?'#ff5d5d':'#5a1d1d';cx.beginPath();cx.arc(0,-s*0.7,Math.max(1,s*0.14),0,TAU);cx.fill();cx.restore()}
+function drawRocket(x,y,ang,s,flame){cx.save();cx.translate(x,y);cx.rotate(ang);
+ if(flame){const f=s*(1.2+Math.random()*0.8);const g=cx.createLinearGradient(-s*0.8,0,-s*0.8-f,0);g.addColorStop(0,'rgba(255,240,200,0.95)');g.addColorStop(0.4,'rgba(255,150,60,0.85)');g.addColorStop(1,'rgba(255,90,30,0)');cx.fillStyle=g;cx.beginPath();cx.moveTo(-s*0.8,-s*0.22);cx.lineTo(-s*0.8-f,0);cx.lineTo(-s*0.8,s*0.22);cx.closePath();cx.fill()}
+ cx.fillStyle='#f2f4f8';cx.fillRect(-s*0.8,-s*0.2,s*1.3,s*0.4);cx.beginPath();cx.moveTo(s*0.5,-s*0.2);cx.lineTo(s*0.95,0);cx.lineTo(s*0.5,s*0.2);cx.closePath();cx.fill();cx.restore()}
+function trail(pts,col){for(let i=1;i<pts.length;i++){cx.strokeStyle=`rgba(${col},${(i/pts.length)*0.55})`;cx.beginPath();cx.moveTo(pts[i-1][0],pts[i-1][1]);cx.lineTo(pts[i][0],pts[i][1]);cx.stroke()}}
+function civArt(dt,R,X0,Y0,m){const lv=civLevel();if(lv<3){rockets.length=0;return}
+ const ns=stationCount();for(let i=0;i<ns;i++){const p=stationPos(i,R,X0,Y0);if(p.z<0&&Math.hypot(p.x-X0,p.y-Y0)<R)continue;drawStation(p.x,p.y,m*0.018*(i?1.15:1),i===1)}
+ if(running&&!S.over&&!S.pendingW){nextLaunch-=dt;if(nextLaunch<=0&&rockets.length<3){rockets.push({t:0,th:-Math.PI*(0.35+Math.random()*0.6),dock:ns>0&&Math.random()<0.65?Math.floor(Math.random()*ns):-1,tr:[],bt:[],b:null});nextLaunch=(lv>=5?2.5:lv>=4?4:6)+Math.random()*4}}
+ const s=m*0.014;cx.lineWidth=Math.max(1,m/450);
+ for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.t+=dt;const T=r.t,Lx=X0+Math.cos(r.th)*R*0.97,Ly=Y0+Math.sin(r.th)*R*0.97;let x,y;
+  if(T<1.3){const e=(T/1.3)**1.6,rr=0.97+0.25*e,th=r.th+0.25*e*e;x=X0+Math.cos(th)*R*rr;y=Y0+Math.sin(th)*R*rr}
+  else if(T<3.4){const q=(T-1.3)/2.1,th=r.th+0.25+q*1.3;x=X0+Math.cos(th)*R*1.22;y=Y0+Math.sin(th)*R*1.22;if(!r.b)r.b={x0:r.tr.length?r.tr[r.tr.length-1][0]:x,y0:r.tr.length?r.tr[r.tr.length-1][1]:y,t:0};
+   if(r.dock>=0&&r.dock<stationCount()&&q>0.6){const p=stationPos(r.dock,R,X0,Y0),w=(q-0.6)/0.4;x+=(p.x-x)*w;y+=(p.y-y)*w}}
+  else{if(r.dock>=0)anims.push({k:'dock',t:0,x:r.tr.length?r.tr[r.tr.length-1][0]:X0,y:r.tr.length?r.tr[r.tr.length-1][1]:Y0});rockets.splice(i,1);continue}
+  const pv=r.tr.length?r.tr[r.tr.length-1]:[Lx,Ly];r.tr.push([x,y]);if(r.tr.length>22)r.tr.shift();trail(r.tr,'255,200,150');
+  drawRocket(x,y,Math.atan2(y-pv[1],x-pv[0]),s,T<1.3||r.dock>=0);
+  if(r.b&&r.b.t<1.4){const b=r.b;b.t+=dt;const q=Math.min(1,b.t/1.3),e=q*q*(3-2*q),bx=b.x0+(Lx-b.x0)*e,by=b.y0+(Ly-b.y0)*e;b.tr=b.tr||[];b.tr.push([bx,by]);if(b.tr.length>14)b.tr.shift();trail(b.tr,'200,220,255');
+   drawRocket(bx,by,Math.atan2(b.y0-Ly,b.x0-Lx),s*0.6,q>0.6);if(q>=1&&!b.landed){b.landed=1;anims.push({k:'dock',t:0,x:Lx,y:Ly,land:1})}}}}
+
 /* ---------- civilization mode UI ---------- */
 const CSP=[15,60,180,600];
 const fmtPop=n=>n>=1e9?(n/1e9).toFixed(1)+' billion':n>=1e6?(n/1e6).toFixed(n>=1e7?0:1)+' million':Math.round(n/1e3)+' thousand';
 let civTabShown=false;
-function civUI(){const cm=S&&S.cm;$('t-cv').hidden=!cm;
- if(!cm){civTabShown=false;if($('t-cv').getAttribute('aria-selected')==='true')$('t-ov').click();return}
- if(!civTabShown){civTabShown=true;$('t-cv').click()}
+function civUI(){const cm=S&&S.cm,cv=S&&S.civ&&S.stage>=9?S.civ:null;$('t-cv').hidden=!cm&&!cv;
+ if(!cm)civTabShown=false;
+ if(!cm&&!cv){if($('t-cv').getAttribute('aria-selected')==='true')$('t-ov').click();return}
+ if(cm&&!civTabShown){civTabShown=true;$('t-cv').click()}
+ for(const id of['cvhow','cvpri','cvhand'])$(id).hidden=!cm;$('cvinfo').hidden=!!cm;
+ if(!cm){const k=cv.kind||'young',since=S.t-(cv.st||cv.t0),yr=since>=1000?(since/1000).toFixed(2)+' billion years':Math.max(1,Math.round(since))+' million years';
+  $('cvname').textContent=S.species;$('cvages').hidden=k!=='stay';[...$('cvages').children].forEach(p=>{p.className='on'});
+  $('cvage').textContent=k==='stay'?`Stewards of ${S.name} for ${yr}.`:k==='occupied'?`Under ${cv.by} occupation for ${yr}.`:`A young civilization, ${yr} old.`;
+  setBar('ipop',Math.log10(Math.max(1,cv.pop||0))/10.1,fmtPop(cv.pop||0));
+  const rows=[['Status',k==='stay'?'Stewards':k==='occupied'?'Occupied':'Young civilization']];if(cv.trait)rows.push(['Personality',cv.trait]);
+  if(k==='occupied')rows.push(['Occupiers',cv.by],['Their plan',cv.plan==='mine'?'Strip-mining':cv.plan==='terraform'?'Terraforming':'Nature reserve']);
+  rows.push(['Asteroids stopped',String(S.defl||0)]);if(k==='stay')rows.push(['Orbit nudges',String(cv.tows||0)]);
+  const G=$('iinfo');G.textContent='';for(const[a,b]of rows){const d=document.createElement('div'),x=document.createElement('span'),y=document.createElement('b');x.textContent=a;y.textContent=b;d.append(x,y);G.append(d)}
+  $('iodds').textContent=k==='stay'?'They guard the planet from asteroids, pull carbon from the sky when it runs hot, and tow it outward as the star brightens.':SIM.odds(S);return}
+ $('cvages').hidden=false;
  $('cvname').textContent=S.species;$('cvage').textContent=`${SIM.AGES[cm.age]}, ${Math.round(cm.yrs).toLocaleString()} years since they awoke. They are ${cm.trait}.`;
  [...$('cvages').children].forEach((p,i)=>{p.className=i<cm.age?'on':i===cm.age?'on cur':''});
  const col=v=>v<25?'#ff6a3d':v<50?'#ffb35c':'#66d48a';
