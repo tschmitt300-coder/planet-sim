@@ -970,7 +970,7 @@ function begin(state){S=state;$('isheet').hidden=true;if(!S.moons){S.moons=S.moo
  endShown=false;logSig='';$('end').hidden=true;$('sheet').hidden=true;$('toasts').textContent='';build();running=true;acc=0;ui();
 }
 $('go').onclick=()=>{$('go').textContent='Forming…';$('go').disabled=true;
- setTimeout(()=>{const seed=pendingSeed!=null?pendingSeed:(Math.random()*2147483647)|0;pendingSeed=null;begin(SIM.create({name:($('nm').value.trim()||rname()).slice(0,18),star:opt.star,size:opt.size,water:opt.water,orbit:+$('orb').value,dis:+opt.dis,day:+opt.day,vis:+opt.vis,moons:opt.moons,seed}));$('setup').hidden=true;$('go').textContent='Form the planet';$('go').disabled=false},30)};
+ setTimeout(()=>{spd=1;for(const x of $('spd').children)x.setAttribute('aria-pressed',+x.dataset.s===1);const seed=pendingSeed!=null?pendingSeed:(Math.random()*2147483647)|0;pendingSeed=null;begin(SIM.create({name:($('nm').value.trim()||rname()).slice(0,18),star:opt.star,size:opt.size,water:opt.water,orbit:+$('orb').value,dis:+opt.dis,day:+opt.day,vis:+opt.vis,moons:opt.moons,seed}));$('setup').hidden=true;$('go').textContent='Form the planet';$('go').disabled=false},30)};
 
 $('irally').onclick=()=>{SIM.resolveI(S,true);$('isheet').hidden=true;ui()};
 $('ialone').onclick=()=>{SIM.resolveI(S,false);$('isheet').hidden=true;ui()};
