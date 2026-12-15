@@ -561,7 +561,7 @@ function events(S,dt){const t=S.t,dz=S.dis||1;
   if(!S.locked&&t>30&&rnd(S)<dt*0.004*act){S.fx.push({k:'flare'});if(S.o2>0.01){S.oz=(S.oz??1)*0.7;if(S.oz<0.5)S.ozHole=true}
    if(!S.flags.young&&t<1500){S.flags.young=1;note(S,'star','The young star is violent, spitting superflares that dwarf anything it will do in old age.','Superflare')}
    else if(S.stage>=6){const f=0.04+rnd(S)*0.12*(1.3-(S.oz??1));S.bio*=1-f;if(rnd(S)<0.4)note(S,'star',`A superflare bathes the day side in hard ultraviolet. ${Math.round(f*100)}% of species die.`)}}
-  if(t>30&&rnd(S)<dt*0.02*act){const shield=S.field&&S.P>0.03;S.fx.push({k:'cme',a:shield?1:0});const loss=0.012*(1-(S.fieldStr||0))**2;
+  if(t>30&&rnd(S)<dt*0.02*act){const shield=S.field&&S.P>0.03;S.fx.push({k:'cme',a:shield?1:0});const loss=0.012*(1-(S.fieldStr||0))**2*(S.M<0.5?1:0.5/S.M);
    if(loss>0.0005){S.n2*=1-loss;S.co2*=1-loss;S.waterInv*=1-loss*0.6;if(loss>0.004&&rnd(S)<0.3)note(S,'star','A coronal mass ejection slams into the poorly shielded planet and blasts away some of its air.')}
    else if(shield&&S.stage>=1&&rnd(S)<0.04)note(S,'star','A coronal mass ejection hits. The magnetic field holds, and auroras ripple across the night sky.')}
   if(S.civ&&S.civ.kind!=='occupied'&&rnd(S)<dt*0.004*(0.5+act)){S.flags.carr=1;S.fx.push({k:'cme',a:S.field?1:0});
@@ -656,10 +656,10 @@ function step(S,dt){if(S.over||S.pending||S.pendingA||S.pendingI)return;
  S.remelt*=Math.exp(-dt/10);S.Tint=2000*Math.exp(-t/9)+S.remelt;
  S.heat=Math.exp(-t/(4000*Math.pow(M,1.3)));S.heatRel=S.heat/0.3189*Math.sqrt(M);
  if(S.tect&&S.heat<0.12){S.tect=false;note(S,'world',`Plate tectonics grinds to a halt. ${S.name}'s crust locks into a single shell, and the volcanoes go quiet.`,'Tectonics stop')}
- if(S.field&&S.heat<0.1*(1+0.6*rs(S))){S.field=false;note(S,'world','The core cools and the magnetic field dies. The stellar wind starts stripping the air away.','Magnetic field lost')}
- {const thr=0.1*(1+0.6*rs(S));S.fieldStr=S.field?clamp((S.heat-thr)/(0.6-thr),0.1,1):0;S.act=activity(S)}
+ if(S.field&&S.heat<0.06*(1+0.6*rs(S))){S.field=false;note(S,'world','The core cools and the magnetic field dies. The stellar wind starts stripping the air away.','Magnetic field lost')}
+ {const thr=0.06*(1+0.6*rs(S));S.fieldStr=S.field?clamp((S.heat-thr)/(0.6-thr),0.1,1):0;S.act=activity(S)}
  tectonics(S,dt);
- if(!S.field||M<0.5){const f=Math.exp(-dt/((S.field?9000:1300)*M));S.n2*=f;S.co2*=f;S.waterInv*=f;S.ocean*=f}
+ if(!S.field||M<0.5){const f=Math.exp(-dt/(S.field?9000*M:2600*Math.pow(M,1.5)));S.n2*=f;S.co2*=f;S.waterInv*=f;S.ocean*=f}
  const flux=S.L/(S.d*S.d);S.flux=flux;
  let A=0.26+0.4*S.ice+0.09*Math.max(0,rs(S))+(S.ring?0.012:0);if(S.T>700)A=0.1;else if(S.ocean<0.01&&S.co2>4&&S.T>150)A=0.7;S.albedo=A;
  S.runaway=S.waterInv>0.03&&1361*flux*0.7/4>282*Math.pow(M,0.08)*(1+0.15*Math.max(0,rs(S)))&&S.Tint<300;
