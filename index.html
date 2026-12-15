@@ -317,7 +317,7 @@ button:disabled{opacity:.42;cursor:not-allowed}
  <div class="row" style="margin-top:10px"><button id="copy">Copy seed code</button><button id="newp">New planet</button></div>
 </section>
 </div>
-<p class="ver">Planet simulator · version <span class="vnum" data-ver="19">19</span></p>
+<p class="ver">Planet simulator · version <span class="vnum" data-ver="20">20</span></p>
 </aside>
 </div>
 
@@ -647,7 +647,7 @@ function life(S,dt){const T=S.t,Tc=S.T,since=T-S.stageAt[S.stage];
    else note(S,'life',`After ${yrs} million years the ${S.species} slowly dwindle, content and few, until no one is left. Forests swallow their cities.`,'They faded');
    S.civ=null;S.stage=7;S.stageAt[7]=T}}
  if(S.civ&&S.civ.kind==='occupied')occupation(S,dt);
- if(S.civ&&!S.cm){const c=S.civ;if(c.pop==null)c.pop=c.kind==='occupied'?2e9:4e9;const cl=S.T<8?8-S.T:S.T>28?S.T-28:0,cap=(c.kind==='stay'?8e9:c.kind==='occupied'?(c.plan==='zoo'?1e9:3e8):6e9)*Math.max(0.05,1-cl*0.06)*clamp(S.bio/6e6,0.2,1);c.pop+=(cap-c.pop)*Math.min(1,dt/30)}
+ if(S.civ&&!S.cm){const c=S.civ;if(c.pop==null)c.pop=c.kind==='occupied'?2e9:4e9;const cl=S.T<8?8-S.T:S.T>28?S.T-28:0,cap=(c.kind==='stay'?8e9:c.kind==='occupied'?(c.plan==='zoo'?1e9:3e8):6e9)*Math.max(0.05,1-cl*0.06)*clamp(S.bio/6e6,0.2,1);c.pop+=(cap-c.pop)*Math.min(1,dt/30);if(c.wb&&c.kind==='stay'){c.wb.p+=dt*1e6;if(c.wb.p>=c.wb.need)wonDone(S,c)}}
  if(S.civ&&S.civ.kind==='stay'){const c=S.civ;
   if(S.T>24&&S.co2>0.00025)S.co2*=0.97;if(S.T<12)S.co2*=1.06;
   if(S.T<5&&T-c.mv>60){c.mv=T;c.tows=(c.tows||0)+1;S.d/=1.02;note(S,'life',`The ${S.species} nudge ${S.name} 2% closer to ${SN(S)} to fight off the cold.`)}
@@ -831,7 +831,7 @@ function guardTry(S,size){const g=S.guard;if(!g||S.t>=g.end)return false;const a
  if(rnd(S)<p){g.n++;S.guardTot=(S.guardTot||0)+1;S.fx.push({k:'zap'});note(S,'you',`A ${size} km asteroid heads for ${S.name}. The ${g.by.endsWith('s')?g.by+"'":g.by+"'s"} old guardian satellites wake up and blast it apart.`,g.n===1?'Guardians fire':null);return true}
  note(S,'disaster',`A ${size} km asteroid slips past the aging guardian satellites.`);return false}
 function cmEnd(S,o,msg,title){const c0=S.cm;if(c0&&(o==='fell'||o==='nuke'||o==='fade')&&S.colony&&S.colony.by===S.species&&!c0.saved)return colonySave(S,c0,o,msg,title);S.cm=null;S.cmEnds=(S.cmEnds||0)+1;const T=S.t;
- if(o==='stay'){if(!S.civ)S.civ={t0:T,dur:1e9,kind:'young'};if(S.stage<9){S.stage=9;S.stageAt[9]=T}S.civ.kind='stay';S.civ.mv=T;S.civ.st=T;S.civ.pop=c0?c0.pop:5e9;if(c0)S.civ.trait=c0.trait;S.civs.push('stay')}
+ if(o==='stay'){if(!S.civ)S.civ={t0:T,dur:1e9,kind:'young'};if(S.stage<9){S.stage=9;S.stageAt[9]=T}S.civ.kind='stay';S.civ.mv=T;S.civ.st=T;S.civ.pop=c0?c0.pop:5e9;if(c0){S.civ.trait=c0.trait;if(c0.wb)S.civ.wb=c0.wb}S.civs.push('stay')}
  else{addRuin(S,o,c0?c0.age:2);if(S.colony&&S.colony.by===S.species)S.colony=null;if(o==='nuke'){S.bio*=wonOn(S,'vault')?0.75:0.5;S.ext++;S.flags.nuke=1;S.civs.push('fell')}else S.civs.push(o);if(o==='stars')S.flags.piloted=1;S.civ=null;S.stage=7;S.stageAt[7]=T}
  note(S,o==='fell'||o==='nuke'||o==='fade'?'disaster':'life',msg,title);if(o==='stars')guardUp(S,true)}
 function cfx(S,fx){const c=S.cm;if(!fx||!c)return;
@@ -905,7 +905,9 @@ const DIPL={summit:{n:'Hold a summit',d:'Tension −18, Technology −3',fx:{ten
 function civAlive(S,sp){return!!((S.cm||(S.civ&&S.civ.kind==='stay'))&&S.species===sp)}
 function wonOn(S,id){const w=S.won&&S.won[id];if(!w)return false;return id==='vault'||civAlive(S,w.by)}
 function wonHas(S,id){const w=S.won&&S.won[id];return!!(w&&w.by===S.species)}
-function wonBuild(S,id){const c=S.cm,W=WONDERS.find(x=>x.id===id);if(!c||c.wb||!W||c.age<W.age||wonHas(S,id))return false;
+function wonCiv(S){return S.cm||(S.civ&&S.civ.kind==='stay'&&S.species?S.civ:null)}
+function wonDone(S,c){const W=WONDERS.find(x=>x.id===c.wb.id);S.won=S.won||{};S.won[W.id]={by:S.species,t:S.t};c.wb=null;note(S,'life',`The ${S.species} finish ${W.a}. ${W.done}`,W.n)}
+function wonBuild(S,id){const c=wonCiv(S),W=WONDERS.find(x=>x.id===id);if(!c||c.wb||!W||(c.age??5)<W.age||wonHas(S,id))return false;
  c.wb={id,p:0,need:Math.round(W.yrs*(W.sp&&c.focus==='space'?0.7:1))};note(S,'you',`The ${S.species} start building ${W.a}.`);return true}
 function colWhere(S){return(S.moons||[]).some(m=>m.k==='big')?'the moon':'the next world out'}
 function natInit(S,c){const n=()=>nameGen(()=>rnd(S),['ia','or','an','esh','um','ar']),k=['League','Union','Pact','Empire','Republic','Federation'],a=[];
@@ -923,7 +925,7 @@ function colonySave(S,c,o,msg,title){const col=S.colony;S.colony=null;c.saved=1;
  const A=Math.max(1,c.age-2);c.age=A;c.tech=0;c.fin=0;c.pop=Math.max(1e6,col.pop);c.har=55;c.eco=Math.max(c.eco,40);delete c.flags.arms;if(c.ten!=null&&!c.united)c.ten=30;c.q=c.q.filter(x=>x.id!=='final');c.card=null;c.wb=null;
  note(S,'life',`Years later, colonists from ${col.where} return to rebuild. The ${S.species} start over in the ${AGES[A]}.`,'Saved by the colony')}
 function civExtras(S,c,A,y,k,g,sc,na,de){
- if(c.wb){c.wb.p+=y;if(c.wb.p>=c.wb.need){const W=WONDERS.find(x=>x.id===c.wb.id);S.won=S.won||{};S.won[W.id]={by:S.species,t:S.t};c.wb=null;note(S,'life',`The ${S.species} finish ${W.a}. ${W.done}`,W.n)}}
+ if(c.wb){c.wb.p+=y;if(c.wb.p>=c.wb.need)wonDone(S,c)}
  if(S.colony&&S.colony.by===S.species)S.colony.pop+=(5e7-S.colony.pop)*Math.min(1,k*0.03);
  if(A>=2&&c.ten==null&&!c.united)natInit(S,c);
  if(c.ten!=null&&!c.united){c.ten=clamp(c.ten+(de*20+g*8-sc*6-na*4+(c.flags.arms?4:0)+(50-c.har)*0.06+(c.focus==='defense'?2:0)-4.2)*k,0,100);
@@ -1045,7 +1047,7 @@ function era(S){const st=star(S);
 function odds(S){const c=S.civ;if(!c)return'';if(c.kind==='occupied')return`The ${S.species} live under ${c.by} occupation. The ${c.by} are ${c.plan==='mine'?'strip-mining the planet':c.plan==='terraform'?'reshaping the climate to suit themselves':'keeping it as a nature reserve'}. Odds of a successful uprising: ${Math.round(c.reb*100)}%.`;if(c.kind==='stay')return`The ${S.species} are tending ${S.name} as its stewards.`;const w=c.w||{stars:.5,fell:.5,stay:0,fade:0},tot=w.stars+w.fell+w.stay+w.fade;
  return`The ${S.species} are ${c.trait||'a mystery'}. Their odds: `+['stars','stay','fell','fade'].filter(k=>w[k]>0).map(k=>`${FATE[k]} ${Math.round(w[k]/tot*100)}%`).join(', ')+'.'}
 function hint(S){const n=S.stage+1;if(n>9)return odds(S);return`Next: ${STAGES[n][0].toLowerCase()}. Needs ${NEED[n]}.`+(S.nudge>S.t?' Evolution is nudged.':'')}
-return{WONDERS,FOCI,DIPL,wonOn,wonHas,wonBuild,dipl,dipReady,natList,civAlive,cmEnd,guardUp,AGES,civTick,resolveC,resolveW,handBack,cardView,invOdds,resolveI,defOdds,resolveA,rs,odds,STARS,SIZES,WATERS,STAGES,POWERS,TW,TH,create,step,star,makeWorld,heights,sea,power,canUse,resolve,era,hint,nameGen,clamp}
+return{wonCiv,WONDERS,FOCI,DIPL,wonOn,wonHas,wonBuild,dipl,dipReady,natList,civAlive,cmEnd,guardUp,AGES,civTick,resolveC,resolveW,handBack,cardView,invOdds,resolveI,defOdds,resolveA,rs,odds,STARS,SIZES,WATERS,STAGES,POWERS,TW,TH,create,step,star,makeWorld,heights,sea,power,canUse,resolve,era,hint,nameGen,clamp}
 })();
 /*SIM-END*/
 
@@ -1526,7 +1528,7 @@ function civUI(){const cm=S&&S.cm,cv=S&&S.civ&&S.stage>=9?S.civ:null;$('t-cv').h
  if(!cm)civTabShown=false;
  if(!cm&&!cv){if($('t-cv').getAttribute('aria-selected')==='true')$('t-ov').click();return}
  if(cm&&!civTabShown){civTabShown=true;$('t-cv').click()}
- for(const id of['cvhow','cvpri','cvhand','cvwon'])$(id).hidden=!cm;if(!cm)$('cvworld').hidden=true;$('cvinfo').hidden=!!cm;
+ for(const id of['cvhow','cvpri','cvhand'])$(id).hidden=!cm;{const st=!cm&&S.civ&&S.civ.kind==='stay'&&S.species;$('cvwon').hidden=!(cm||st);if(st)wonUI(S.civ)}if(!cm)$('cvworld').hidden=true;$('cvinfo').hidden=!!cm;
  {const r=cm&&cm.res;$('cvres').hidden=!r;if(r){$('cvrt').textContent=r.t;$('cvrm').textContent=r.m;$('cvrm').hidden=!r.m;$('cvrd').textContent=r.d;$('cvrd').hidden=!r.d;$('cvres').querySelector('.cvres').classList.toggle('bad',!!r.bad)}}
  if(!cm){const k=cv.kind||'young',since=S.t-(cv.st||cv.t0),yr=since>=1000?(since/1000).toFixed(2)+' billion years':Math.max(1,Math.round(since))+' million years';
   $('cvname').textContent=S.species;$('cvages').hidden=k!=='stay';[...$('cvages').children].forEach(p=>{p.className='on'});
@@ -1563,16 +1565,18 @@ function civX(cm){
  const F=$('cvfacts');F.textContent='';for(const[a,b]of rows){const d=document.createElement('div'),x=document.createElement('span'),y=document.createElement('b');x.textContent=a;y.textContent=b;d.append(x,y);F.append(d)}
  F.hidden=!rows.length;$('cvworld').hidden=!nat&&!rows.length;
  const fo=cm.focus||'';for(const b of $('cvfoc').children)b.setAttribute('aria-pressed',b.dataset.f===fo);$('cvfocd').textContent=fo?SIM.FOCI[fo].d:'No research focus. Pick one to shape what they get good at.';
- const key=[cm.age,cm.wb?cm.wb.id:'',Object.keys(S.won||{}).map(k=>k+S.won[k].by).join(','),S.species].join('|');
+ wonUI(cm)}
+function wonUI(c){
+ const age=c.age??5,key=[age,c.wb?c.wb.id:'',Object.keys(S.won||{}).map(k=>k+S.won[k].by).join(','),S.species].join('|');
  if(key!==wKey){wKey=key;wEls={};const L=$('cvwl');L.textContent='';
   for(const W of SIM.WONDERS){const r=document.createElement('div');r.className='wrow';const tx=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small');b.textContent=W.n;sm.textContent=W.d;tx.append(b,sm);r.append(tx);
    const mine=SIM.wonHas(S,W.id);
    if(mine){const s=document.createElement('span');s.className='ws ok';s.textContent='Built';r.append(s)}
-   else if(cm.wb&&cm.wb.id===W.id){const bar=document.createElement('div');bar.className='wbar';const i=document.createElement('i');bar.append(i);tx.append(bar);const s=document.createElement('span');s.className='ws';r.append(s);wEls={i,s}}
-   else if(cm.age<W.age){const s=document.createElement('span');s.className='ws';s.textContent=SIM.AGES[W.age].replace(' Age','');r.append(s)}
-   else{const bt=document.createElement('button');bt.textContent='Build';bt.disabled=!!cm.wb;bt.onclick=()=>{if(S&&S.cm&&SIM.wonBuild(S,W.id)){wKey='';ui()}};r.append(bt)}
+   else if(c.wb&&c.wb.id===W.id){const bar=document.createElement('div');bar.className='wbar';const i=document.createElement('i');bar.append(i);tx.append(bar);const s=document.createElement('span');s.className='ws';r.append(s);wEls={i,s}}
+   else if(age<W.age){const s=document.createElement('span');s.className='ws';s.textContent=SIM.AGES[W.age].replace(' Age','');r.append(s)}
+   else{const bt=document.createElement('button');bt.textContent='Build';bt.disabled=!!c.wb;bt.onclick=()=>{if(S&&SIM.wonBuild(S,W.id)){wKey='';ui()}};r.append(bt)}
    L.append(r)}}
- if(cm.wb&&wEls.i){wEls.i.style.width=Math.min(100,cm.wb.p/cm.wb.need*100)+'%';wEls.s.textContent=Math.max(0,Math.ceil(cm.wb.need-cm.wb.p)).toLocaleString()+' yrs'}}
+ if(c.wb&&wEls.i){wEls.i.style.width=Math.min(100,c.wb.p/c.wb.need*100)+'%';wEls.s.textContent=Math.max(0,Math.ceil(c.wb.need-c.wb.p)).toLocaleString()+' yrs'}}
 $('cvfoc').onclick=e=>{const b=e.target.closest('button');if(!b||!S||!S.cm)return;S.cm.focus=b.dataset.f||null;civUI()};
 
 function showCard(){const v=SIM.cardView(S,S.cm.card),C=$('copts');$('cage').textContent=`The ${S.species} · ${SIM.AGES[S.cm.age]}`;$('csheeth').textContent=v.t;$('csheetm').textContent=v.d;C.textContent='';
