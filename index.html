@@ -148,6 +148,7 @@ button:disabled{opacity:.42;cursor:not-allowed}
 .gb{height:8px;border-radius:4px;background:var(--line);margin-top:5px;overflow:hidden}
 .gb i{display:block;height:100%;width:0;border-radius:4px;transition:width .3s}
 .g.wide{grid-column:1/-1}
+.ver{color:var(--mut);font-size:13px;opacity:.75;margin-top:auto;padding-top:8px}
 .agep{grid-template-columns:repeat(6,minmax(0,1fr))}
 .sliders{display:grid;gap:16px}.sliders label{display:flex;justify-content:space-between;font-weight:600}.sliders output{color:var(--sea);font-variant-numeric:tabular-nums}
 .sliders input{width:100%;accent-color:var(--life);min-height:32px}.sliders small{display:block;color:var(--mut);font-size:13px;line-height:1.35}
@@ -279,6 +280,7 @@ button:disabled{opacity:.42;cursor:not-allowed}
  <div class="row" style="margin-top:10px"><button id="copy">Copy seed code</button><button id="newp">New planet</button></div>
 </section>
 </div>
+<p class="ver">Planet simulator · version <span class="vnum" data-ver="11">11</span></p>
 </aside>
 </div>
 
@@ -363,6 +365,7 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
   <div class="fl"><label for="seedin">Seed code (optional)</label><div class="row seedrow"><input type="text" id="seedin" placeholder="GEM-100-NERA-1K4Z9X" autocomplete="off" spellcheck="false"><button id="seedgo">Use code</button></div><p class="hint" id="seedmsg"></p></div>
   <div class="row"><button id="rand">Randomize</button><button id="go" class="pri">Form the planet</button></div>
   <button id="back" hidden>Back to my planet</button>
+  <p class="ver">Version <span class="vnum">11</span></p>
   <details><summary>Past planets <span id="famen"></span></summary><ol class="fame" id="fame"></ol></details>
   <details><summary>Achievements <span id="achn"></span></summary><div class="ach" id="ach"></div></details>
  </div>
@@ -1341,7 +1344,8 @@ function wake(o){SIM.resolveW(S,Object.assign({name:$('wname').value,trait:wTr},
 $('wtake').onclick=()=>wake({take:true});$('wlet').onclick=()=>wake({});$('wstop').onclick=()=>wake({stop:true});
 /*HOT-SNAPSHOT*/
 window.claude?.hot?.snapshot?.(()=>({S,spd}));
-function start(data){if(data&&data.S&&data.S.v===1){spd=data.spd??1;for(const x of $('spd').children)x.setAttribute('aria-pressed',+x.dataset.s===spd);begin(data.S);running=false;$('setup').hidden=true;ui()}else{$('nm').value=rname();orbLabel()}
+function start(data){if(data&&data.S&&data.S.v===1&&data.S.over){const f=data.S;if(!f.famed){f.famed=1;S=f;S.code=S.code||codeOf(S);saveFame();S=null}data={}}
+ if(data&&data.S&&data.S.v===1){spd=data.spd??1;for(const x of $('spd').children)x.setAttribute('aria-pressed',+x.dataset.s===spd);begin(data.S);running=false;$('setup').hidden=true;ui()}else{$('nm').value=rname();orbLabel()}
  renderFame();renderAch();resize();requestAnimationFrame(t=>{last=t;frame(t)})}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
