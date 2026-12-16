@@ -66,7 +66,7 @@ button:disabled{opacity:.42;cursor:not-allowed}
 .view{position:relative;padding:0 max(16px,4vw)}
 #cv{display:block;width:100%;aspect-ratio:1;max-height:58vh;margin:0 auto;border-radius:18px;background:#05070b;touch-action:manipulation}
 #toasts{position:absolute;left:max(16px,4vw);right:max(16px,4vw);bottom:10px;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
-.toast{width:min(100%,460px);background:rgba(9,12,19,.92);border:1px solid var(--line);border-radius:14px;padding:10px 14px;animation:pop .35s ease-out}
+.toast{pointer-events:auto;cursor:pointer;transition:opacity .25s;width:min(100%,460px);background:rgba(9,12,19,.92);border:1px solid var(--line);border-radius:14px;padding:10px 14px;animation:pop .35s ease-out}
 .toast strong{display:block;font-family:Unbounded,Outfit,sans-serif;font-size:15px;margin-bottom:2px}
 .toast p{font-size:14px;color:#cfd3dc}
 @media(max-width:600px){.toast{padding:8px 12px}.toast p{font-size:13px;line-height:1.35}}
@@ -317,7 +317,7 @@ button:disabled{opacity:.42;cursor:not-allowed}
  <div class="row" style="margin-top:10px"><button id="copy">Copy seed code</button><button id="newp">New planet</button></div>
 </section>
 </div>
-<p class="ver">Planet simulator · version <span class="vnum" data-ver="21">21</span></p>
+<p class="ver">Planet simulator · version <span class="vnum" data-ver="22">22</span></p>
 </aside>
 </div>
 
@@ -403,7 +403,7 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
   <div class="fl"><label for="seedin">Seed code (optional)</label><div class="row seedrow"><input type="text" id="seedin" placeholder="GEM-100-NERA-1K4Z9X" autocomplete="off" spellcheck="false"><button id="seedgo">Use code</button></div><p class="hint" id="seedmsg"></p></div>
   <div class="row"><button id="rand">Randomize</button><button id="go" class="pri">Form the planet</button></div>
   <button id="back" hidden>Back to my planet</button>
-  <p class="ver">Version <span class="vnum vcopy">21</span></p>
+  <p class="ver">Version <span class="vnum vcopy">22</span></p>
   <details><summary>Past planets <span id="famen"></span></summary><ol class="fame" id="fame"></ol></details>
   <details><summary>Achievements <span id="achn"></span></summary><div class="ach" id="ach"></div></details>
  </div>
@@ -788,7 +788,7 @@ const CARDS=[
  {id:'writing',age:1,t:'Writing',d:'Scribes invent marks that hold words.',o:[['Teach everyone to read',{tech:12,har:5}],['Keep it for priests and kings',{har:6,sec:6,tech:4}]]},
  {id:'empire',age:1,t:'Empire',d:'A warlord offers to unite the river cities under one crown.',o:[['Back the empire',{pop:.15,sec:12,har:-6}],['Keep the cities free',{har:8,tech:5,sec:-5}]]},
  {id:'plague',age:1,t:'Plague',d:'A sickness spreads through the crowded cities.',o:[['Quarantine the sick',{pop:-.08,har:4}],['Carry on as normal',{risk:{p:.5,win:{pop:-.04},lose:{pop:-.3,har:-10},wm:'The plague burns itself out.',lm:'The plague kills almost a third of the {sp}.'}}]]},
- {id:'library',age:1,t:'The great library',d:'Scholars want to gather all knowledge in one place.',o:[['Fund it',{tech:15,pop:-.03}],["Burn the rivals' books",{har:-6,sec:6}]]},
+ {id:'library',age:1,cond:(S,c)=>!wonHas(S,'library')&&!(c.wb&&c.wb.id==='library'),t:'The great library',d:'Scholars want to gather all knowledge in one place.',o:[['Fund it',{tech:15,pop:-.03,wonder:'library',h:'Builds the Great library wonder'}],["Burn the rivals' books",{har:-6,sec:6}]]},
  {id:'coal',age:2,t:'Coal',d:'Black rock that burns hot enough to drive machines.',o:[['Burn it all',{tech:18,pop:.2,co2:1.25,eco:-15}],['Use it sparingly',{tech:6,eco:-4,co2:1.05}]]},
  {id:'revolt',age:2,t:'The workers revolt',d:'Factory workers strike against brutal hours.',o:[['Crush them',{sec:10,har:-15}],['Give them rights',{har:12,tech:-4}]]},
  {id:'germs',age:2,t:'Germ theory',d:'Doctors discover that tiny living things cause disease.',o:[['Public health for everyone',{pop:.2,har:6}],['Only for those who can pay',{pop:.06,har:-10}]]},
@@ -951,6 +951,7 @@ function cardX(S,card,c,A){switch(card.id){
 function cfxX(S,fx,c){
  if(fx.ten&&c.ten!=null&&!c.united)c.ten=clamp(c.ten+fx.ten,0,100);
  if(fx.lesson)c.flags.lesson=1;
+ if(fx.wonder&&!wonHas(S,fx.wonder)){const W=WONDERS.find(x=>x.id===fx.wonder);S.won=S.won||{};S.won[W.id]={by:S.species,t:S.t};if(c.wb&&c.wb.id===W.id)c.wb=null;note(S,'life',`The ${S.species} finish ${W.a}. ${W.done}`,W.n)}
  if(fx.united){c.united=1;c.ten=0;S.flags.united=1}
  if(fx.colony){S.colony={by:S.species,where:colWhere(S),t:S.t,pop:2e4};note(S,'life',`The first ${S.species} settlers land on ${S.colony.where}. If the homeworld falls, they can carry on.`,'A new world')}
  const nm=c.lastCard&&c.lastCard.nm||'visitors';
@@ -1245,7 +1246,12 @@ function ui(){if(!S)return;const[a,u]=ageTxt(S.t);$('age').textContent=a;$('ageu
  $('tabe').textContent=Math.floor(S.energy);
  $('play').textContent=running?'Pause':'Play';$('defl').disabled=S.energy<35;checkAch();sndUpdate()}
 
-function toast(e){if(e.k==='life')sndChime(0);const T=$('toasts'),d=document.createElement('div');d.className='toast k-'+e.k;const h=document.createElement('strong');h.textContent=e.title;const p=document.createElement('p');p.textContent=e.m;d.append(h,p);T.prepend(d);while(T.children.length>(innerWidth<600?1:2))T.lastChild.remove();setTimeout(()=>d.remove(),5200)}
+const tq=[];let tShown=0;
+function toast(e){tq.push(e);if(tq.length>6)tq.splice(0,tq.length-6);tPump()}
+function tPump(){const T=$('toasts'),max=innerWidth<600?1:2;while(tShown<max&&tq.length){const e=tq.shift();tShown++;if(e.k==='life')sndChime(0);
+ const d=document.createElement('div');d.className='toast k-'+e.k;const hh=document.createElement('strong');hh.textContent=e.title;const p=document.createElement('p');p.textContent=e.m;d.append(hh,p);T.prepend(d);
+ const words=((e.title||'')+' '+(e.m||'')).split(/\s+/).length,dur=Math.min(10000,Math.max(4500,2200+words*260))*(tq.length>3?0.6:1);let done=false;
+ const bye=()=>{if(done)return;done=true;d.style.opacity='0';setTimeout(()=>{d.remove();tShown--;tPump()},250)};d.onclick=bye;setTimeout(bye,dur)}}
 
 function ending(){endShown=true;const life=S.lifeStart>=0,ls=S.lifeStart/1000,le=(S.lifeEnd>=0?S.lifeEnd:S.t)/1000;
  $('endh').textContent='The story of '+S.name;
@@ -1492,7 +1498,10 @@ function wonArt(R,X0,Y0,m,sx,sy){if(!S||!S.won)return;
   const g=cx.createRadialGradient(X0,Y0,R*1.0,X0,Y0,R*1.1);g.addColorStop(0,'rgba(140,200,255,0)');g.addColorStop(0.75,`rgba(140,200,255,${0.05+0.04*p})`);g.addColorStop(1,'rgba(140,200,255,0)');cx.fillStyle=g;cx.beginPath();cx.arc(X0,Y0,R*1.1,0,TAU);cx.fill()}
  if(SIM.wonOn(S,'elevator')){const x0=X0+R*0.995,x1=X0+R*1.8;cx.strokeStyle='rgba(225,232,250,0.55)';cx.lineWidth=Math.max(1,m/600);cx.beginPath();cx.moveTo(x0,Y0);cx.lineTo(x1,Y0);cx.stroke();
   const s=Math.max(2,m/170);cx.fillStyle='#dfe6f5';cx.fillRect(x1-s/2,Y0-s/2,s,s);const q=(ma*0.25)%1,cxp=x0+(x1-x0)*q;cx.fillStyle='rgba(255,210,140,0.95)';cx.beginPath();cx.arc(cxp,Y0,Math.max(1.2,m/500),0,TAU);cx.fill()}
- if(SIM.wonOn(S,'dyson')){for(let i=0;i<60;i++){const a=i*0.37+ma*(0.05+(i%5)*0.012),rr=m*(0.07+(i%7)*0.013),x=sx+Math.cos(a)*rr,y=sy+Math.sin(a)*rr*0.8,b=0.35+0.65*Math.max(0,Math.sin(ma*2+i*1.9));const z=Math.max(1.6,m/300);cx.fillStyle=b>0.9?'rgba(255,250,230,0.95)':'rgba(30,22,14,0.75)';cx.fillRect(x-z,y-z/3,z*2,z*0.66)}}}
+ if(SIM.wonOn(S,'dyson')){for(let r=0;r<3;r++){const rr=m*(0.13+r*0.055);cx.strokeStyle=`rgba(255,214,150,${0.18-r*0.04})`;cx.lineWidth=Math.max(1,m/400);cx.beginPath();cx.ellipse(sx,sy,rr,rr*0.82,0,-0.3,1.9);cx.stroke()}
+  for(let i=0;i<70;i++){const r=i%3,rr=m*(0.13+r*0.055),a=-0.25+((i*0.61803)%1)*2.1+ma*(0.04-r*0.01),x=sx+Math.cos(a)*rr,y=sy+Math.sin(a)*rr*0.82,b=Math.max(0,Math.sin(ma*1.6+i*2.3)),z=Math.max(2,m/170);
+   cx.fillStyle=b>0.92?'rgba(255,252,235,1)':`rgba(255,200,120,${0.45+0.4*b})`;cx.save();cx.translate(x,y);cx.rotate(a+1.57);cx.fillRect(-z,-z*0.3,z*2,z*0.6);cx.restore();
+   if(b>0.92){const g=cx.createRadialGradient(x,y,0,x,y,z*4);g.addColorStop(0,'rgba(255,250,225,0.8)');g.addColorStop(1,'rgba(255,250,225,0)');cx.fillStyle=g;cx.fillRect(x-z*4,y-z*4,z*8,z*8)}}}}
 
 function civLevel(){if(!S)return 0;if(S.cm)return S.cm.age;if(S.civ&&S.civ.kind==='stay')return 5;return 0}
 function stationCount(){const lv=civLevel();return lv>=5?2:lv>=4?1:0}
