@@ -317,7 +317,7 @@ button:disabled{opacity:.42;cursor:not-allowed}
  <div class="row" style="margin-top:10px"><button id="copy">Copy seed code</button><button id="newp">New planet</button></div>
 </section>
 </div>
-<p class="ver">Planet simulator · version <span class="vnum" data-ver="26">26</span></p>
+<p class="ver">Planet simulator · version <span class="vnum" data-ver="27">27</span></p>
 </aside>
 </div>
 
@@ -403,7 +403,7 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
   <div class="fl"><label for="seedin">Seed code (optional)</label><div class="row seedrow"><input type="text" id="seedin" placeholder="GEM-100-NERA-1K4Z9X" autocomplete="off" spellcheck="false"><button id="seedgo">Use code</button></div><p class="hint" id="seedmsg"></p></div>
   <div class="row"><button id="rand">Randomize</button><button id="go" class="pri">Form the planet</button></div>
   <button id="back" hidden>Back to my planet</button>
-  <p class="ver">Version <span class="vnum vcopy">26</span></p>
+  <p class="ver">Version <span class="vnum vcopy">27</span></p>
   <details><summary>Past planets <span id="famen"></span></summary><ol class="fame" id="fame"></ol></details>
   <details><summary>Achievements <span id="achn"></span></summary><div class="ach" id="ach"></div></details>
  </div>
@@ -782,9 +782,11 @@ const AGES=['Stone Age','Bronze Age','Industrial Age','Atomic Age','Information 
 const TRB={curious:{t:1.25,h:0,s:0,p:1},warlike:{t:1,h:-0.35,s:15,p:1.05},cautious:{t:0.9,h:0.3,s:5,p:0.95},comfortable:{t:0.8,h:0.2,s:0,p:1.15}};
 const CARDS=[
  {id:'fire',age:0,t:'Fire',d:'A band of the {sp} learns to make fire whenever they like.',o:[['Share it with every tribe',{har:10,tech:5}],['Keep it as a secret weapon',{sec:10,har:-8,tech:8}]]},
- {id:'hunt',age:0,t:'The great hunt',d:'Herds of giant beasts roam the plains, easy meat for clever hunters.',o:[['Hunt them all',{pop:.15,eco:-12,bio:.97}],['Take only what we need',{eco:4,har:4}]]},
+ {id:'hunt',age:0,t:'The great hunt',d:'Herds of giant beasts roam the plains, easy meat for clever hunters.',o:[['Hunt them all',{pop:.15,eco:-12,bio:.97,flag:'overhunt',h:'+Population · −Ecology · The herds may not last'}],['Take only what we need',{eco:4,har:4}]]},
  {id:'seeds',age:0,t:'Seeds',d:'Someone notices that dropped seeds grow into food.',o:[['Settle down and farm',{pop:.25,tech:10,eco:-6}],['Stay wanderers',{har:6,eco:4}]]},
  {id:'graves',age:0,t:'The first graves',d:'The {sp} begin burying their dead with gifts.',o:[['Raise great stone monuments',{har:12,pop:-.05}],['Keep it simple',{tech:4}]]},
+ {id:'raid',age:0,t:'Rival tribes',d:'A neighboring tribe is moving onto the hunting grounds of the {sp}.',o:[['Drive them off',{risk:{p:.6,win:{sec:8,pop:.05,har:-3},lose:{pop:-.2,har:-15,sec:-5},wm:'The rivals flee, and the {sp} keep their land.',lm:'The raid goes badly. The {sp} bury their dead and pull back.'},h:'60% chance'}],['Share the land',{har:5,eco:-5}],['Absorb them',{pop:.15,har:-12,h:'+Population · −Harmony · Two peoples, one camp'}]]},
+ {id:'burn',age:0,t:'Fire and forest',d:'Hunters learn that burning the brush drives out game and clears open land.',o:[['Burn it all',{pop:.15,eco:-18}],['Burn small patches',{pop:.05,eco:-4}],['Leave the forests be',{eco:3,har:3}]]},
  {id:'writing',age:1,t:'Writing',d:'Scribes invent marks that hold words.',o:[['Teach everyone to read',{tech:12,har:5}],['Keep it for priests and kings',{har:6,sec:6,tech:4}]]},
  {id:'empire',age:1,t:'Empire',d:'A warlord offers to unite the river cities under one crown.',o:[['Back the empire',{pop:.15,sec:12,har:-6}],['Keep the cities free',{har:8,tech:5,sec:-5}]]},
  {id:'plague',age:1,t:'Plague',d:'A sickness spreads through the crowded cities.',o:[['Quarantine the sick',{pop:-.08,har:4}],['Carry on as normal',{risk:{p:.5,win:{pop:-.04},lose:{pop:-.3,har:-10},wm:'The plague burns itself out.',lm:'The plague kills almost a third of the {sp}.'}}]]},
@@ -878,7 +880,7 @@ function civStep(S,y){const c=S.cm,A=c.age,sl=c.sl,tot=(sl.grow+sl.sci+sl.nat+sl
  c.pacc+=y/500;while(c.pacc>=1&&S.cm){c.pacc-=1;step(S,1)}
  if(!S.cm)return;
  if(!c.card&&c.q.length&&c.q[0].urgent)c.card=c.q.shift();
- c.next-=y;if(!c.card&&c.next<=0){c.next=500+rnd(S)*800;c.card=c.q.shift()||drawCard(S)}
+ c.next-=y;if(!c.card&&c.next<=0){c.next=A===0?300+rnd(S)*500:500+rnd(S)*800;c.card=c.q.shift()||drawCard(S)}
  if(c.card)c.lastCard=c.card}
 function civTick(S,yrs){if(!S.cm||S.over)return;if(S.stage<8){S.cm=null;return}let left=yrs;while(left>0&&S.cm&&!S.cm.card&&!S.over){const y=Math.min(50,left);left-=y;civStep(S,y)}}
 function resolveC(S,i){const c=S.cm;if(!c||!c.card)return;const card=c.card,v=cardView(S,card),op=v.o[i]||v.o[0];c.lastCard=card;c.card=null;if(card.id==='ruins'&&S.ruins&&S.ruins[card.i]){S.ruins[card.i].found=1;S.dug=(S.dug||0)+1}
@@ -939,11 +941,17 @@ function civExtras(S,c,A,y,k,g,sc,na,de){
   else if(c.ten>=100){c.ten=55;c.pop*=0.85;c.har=Math.max(0,c.har-15);S.bio*=0.99;note(S,'disaster',`War breaks out between ${natList(c)}. Millions die before an exhausted peace.`,'World war')}
   else if(c.ten>=85&&c.yrs-(c.crisY??-9e9)>1500){c.crisY=c.yrs;c.q.unshift({id:'standoff',urgent:1})}}
  if(A>=3&&c.flags.banned&&c.ten!=null&&!c.united&&!c.used.secret&&rnd(S)<k*0.015){c.used.secret=1;c.q.push({id:'secret'})}
+ if(A===0){if(c.flags.overhunt&&!c.used.herds&&rnd(S)<k*0.1){c.used.herds=1;c.q.push({id:'herds'})}
+  if(!c.used.famine&&rnd(S)<k*0.03*(1+Math.max(0,85-(c.eco??85))/25)){c.used.famine=1;c.q.push({id:'famine'})}
+  if(!c.used.winter&&rnd(S)<k*0.02){c.used.winter=1;c.q.push({id:'winter'})}}
  if(A>=1&&A<=4&&!c.used['plague'+A]&&rnd(S)<k*0.03){c.used['plague'+A]=1;c.q.push({id:'plague'})}
  if(A>=1&&c.dugA!==A&&S.ruins){const i=S.ruins.findIndex(r=>!r.found&&r.by!==S.species);if(i>=0){c.dugA=A;c.q.push({id:'ruins',i})}}
  if(c.ally&&(c.allyG||0)<3&&rnd(S)<k*0.015){c.allyG=(c.allyG||0)+1;c.tech=Math.min(100,c.tech+8);note(S,'alien',`The ${c.ally.nm} share more of their science with their ${S.species} allies.`)}}
 const LIMNUKE={pop:-.25,har:-20,eco:-15,bio:.93,ten:-50,lnuke:1},LIMMSG='Two cities vanish in nuclear fire before the shooting stops.';
 function cardX(S,card,c,A){switch(card.id){
+ case'herds':return{t:'The herds are gone',d:'The great beasts the {sp} hunted are vanishing. Whole bands go hungry.'.replace('{sp}',S.species),o:[{l:'Follow the last herds',fx:{risk:{p:.5,win:{pop:-.05},lose:{pop:-.3,har:-10},wm:'They find the last herds in time.',lm:'The herds are gone for good. Many starve on the trail.'},h:'50% chance'}},{l:'Turn to gathering and farming',fx:{tech:6,pop:-.12,har:-4}},{l:"Fight over what's left",fx:{sec:6,har:-18,pop:-.1}}]};
+ case'famine':return{t:'Famine',d:`A failed season leaves the ${S.species} with nothing to eat.`,o:[{l:'Share what little we have',fx:{pop:-.2,har:5}},{l:'Raid the neighbors',fx:{risk:{p:.55,win:{pop:.05,sec:6,har:-4},lose:{pop:-.3,har:-15},wm:'The raid brings back enough food to last the winter.',lm:'The raid fails. Hunger and grief tear the camps apart.'},h:'55% chance'}},{l:'Let the weak starve',fx:{pop:-.1,har:-22}}]};
+ case'winter':return{t:'The long winter',d:'Ash from a distant volcano dims the sun for years. Snow falls in summer.',o:[{l:'Huddle together and wait',fx:{pop:-.15,har:6}},{l:'Head for warmer lands',fx:{risk:{p:.6,win:{pop:-.05,tech:3},lose:{pop:-.35,har:-12},wm:'They find milder valleys and settle in.',lm:'The journey kills more than the cold would have.'},h:'60% chance'}}]};
  case'nukewar':{const nk=!!c.flags.arms,p=nk?(c.flags.lesson?.8:.7):(c.flags.lesson?.92:.85);
   return{t:'World war',d:`War breaks out between ${natList(c)}, `+(nk?'and the missiles are armed and waiting.':'and every one of them has the bomb.'),o:[{l:'Fight it out',fx:{risk:{p,win:{pop:-.15,har:-15,ten:-40,bio:.99},lose:nk?{nuke:1}:LIMNUKE,wm:'The missiles stay in their silos. Millions still die before an exhausted peace.',lm:nk?'Somebody launches.':LIMMSG},h:`${Math.round(p*100)}% chance`+(nk?', or nuclear war':', or a limited nuclear exchange')}},{l:'Make peace at any price',fx:{pop:-.03,har:-10,sec:-15,ten:-50}}]}}
  case'secret':{const n=c.nat||['rivals'],x=n[n.length-1];
