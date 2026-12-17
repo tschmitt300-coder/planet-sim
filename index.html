@@ -317,7 +317,7 @@ button:disabled{opacity:.42;cursor:not-allowed}
  <div class="row" style="margin-top:10px"><button id="copy">Copy seed code</button><button id="newp">New planet</button></div>
 </section>
 </div>
-<p class="ver">Planet simulator · version <span class="vnum" data-ver="27">27</span></p>
+<p class="ver">Planet simulator · version <span class="vnum" data-ver="28">28</span></p>
 </aside>
 </div>
 
@@ -403,7 +403,7 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
   <div class="fl"><label for="seedin">Seed code (optional)</label><div class="row seedrow"><input type="text" id="seedin" placeholder="GEM-100-NERA-1K4Z9X" autocomplete="off" spellcheck="false"><button id="seedgo">Use code</button></div><p class="hint" id="seedmsg"></p></div>
   <div class="row"><button id="rand">Randomize</button><button id="go" class="pri">Form the planet</button></div>
   <button id="back" hidden>Back to my planet</button>
-  <p class="ver">Version <span class="vnum vcopy">27</span></p>
+  <p class="ver">Version <span class="vnum vcopy">28</span></p>
   <details><summary>Past planets <span id="famen"></span></summary><ol class="fame" id="fame"></ol></details>
   <details><summary>Achievements <span id="achn"></span></summary><div class="ach" id="ach"></div></details>
  </div>
@@ -610,7 +610,7 @@ function life(S,dt){const T=S.t,Tc=S.T,since=T-S.stageAt[S.stage];
    [7,Tc>37||Tc<-3,6,'The giants die off as the climate turns hostile.'],
    [6,Tc>43||Tc<-6||S.landFrac<0.008,5,'The land is scoured bare. Life retreats to the sea.'],
    [5,Tc>49||Tc<-10||S.o2<0.05,4,'Animals vanish from the seas.'],
-   [4,Tc>56||Tc<-16,3,'Multicellular life collapses. Only single cells remain.'],
+   [4,Tc>56||Tc<-50,3,'Multicellular life collapses. Only single cells remain.'],
    [3,Tc>70,2,'Complex cells cook away. Only hardy bacteria are left.']];
   for(const[s,c,to,m]of R){if(S.stage>=s&&c){S.stage=to;S.bio*=0.25;if(s>=5)S.ext++;S.civ=null;note(S,'disaster',m,s>=5?'Mass extinction':'Life retreats');break}}}
  const nx=S.stage+1;let p=0;
