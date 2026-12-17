@@ -793,7 +793,7 @@ const CARDS=[
  {id:'revolt',age:2,t:'The workers revolt',d:'Factory workers strike against brutal hours.',o:[['Crush them',{sec:10,har:-15}],['Give them rights',{har:12,tech:-4}]]},
  {id:'germs',age:2,t:'Germ theory',d:'Doctors discover that tiny living things cause disease.',o:[['Public health for everyone',{pop:.2,har:6}],['Only for those who can pay',{pop:.06,har:-10}]]},
  {id:'war',age:2,cond:(S,c)=>c.ten!=null&&!c.united&&c.ten>=40,t:'The great war',d:'World tension boils over. Rival nations mobilize millions of soldiers.',o:[['Fight to win',{risk:{p:.6,win:{pop:-.1,tech:10,har:-6,sec:10,bio:.99,ten:-30},lose:{pop:-.2,tech:4,har:-15,sec:-5,bio:.98,ten:-10},wm:'The {sp} win the war and dictate the peace.',lm:'The war grinds into a bloody stalemate. Nobody wins.'},h:'60% chance'}],['Negotiate a peace',{har:10,sec:-8,ten:-25}]]},
- {id:'bomb',age:3,t:'The bomb',d:'Physicists split the atom. The weapon is terrifying.',o:[['Share it with everyone',{har:8,sec:-6,ten:-5}],['Start an arms race',{sec:15,har:-12,flag:'arms',ten:15}],['Ban it worldwide',{har:15,tech:-8,ten:-15}]]},
+ {id:'bomb',age:3,t:'The bomb',d:'Physicists split the atom. The weapon is terrifying.',o:[['Share it with everyone',{har:8,sec:-6,ten:-5,flag:'shared'}],['Start an arms race',{sec:15,har:-12,flag:'arms',ten:15}],['Ban it worldwide',{har:15,tech:-8,ten:-15,flag:'banned'}]]},
  {id:'green',age:3,t:'The green revolution',d:'New fertilizers could feed billions more.',o:[['Fertilize everything',{pop:.4,eco:-12}],['Protect the wild lands',{eco:10,pop:-.05}]]},
  {id:'race',age:3,t:'The space race',d:'Rockets can reach orbit. Who gets there first?',o:[['Race for the sky',{tech:15,har:4}],['Spend it at home',{pop:.05,har:6}]]},
  {id:'brink',age:3,cond:(S,c)=>!!c.flags.arms,t:'The brink',d:'Two armed blocs face off. One spark and the missiles fly.',o:[['Stand down',{har:10,sec:-10,unflag:'arms'}],['Call their bluff',{risk:{p:.65,lp:.77,win:{sec:10},lose:{nuke:1},wm:'The other side blinks. The world exhales.',lm:'Nobody blinks.'}}]]},
@@ -929,15 +929,22 @@ function civExtras(S,c,A,y,k,g,sc,na,de){
  if(c.wb){c.wb.p+=y;if(c.wb.p>=c.wb.need)wonDone(S,c)}
  if(S.colony&&S.colony.by===S.species)S.colony.pop+=(5e7-S.colony.pop)*Math.min(1,k*0.03);
  if(A>=2&&c.ten==null&&!c.united)natInit(S,c);
- if(c.ten!=null&&!c.united){c.ten=clamp(c.ten+(de*20+g*8-sc*6-na*4+(c.flags.arms?4:0)+(50-c.har)*0.06+(c.focus==='defense'?2:0)-4.2)*k,0,100);
-  if(c.ten>=100){c.ten=55;c.pop*=0.85;c.har=Math.max(0,c.har-15);S.bio*=0.99;note(S,'disaster',`War breaks out between ${natList(c)}. Millions die before an exhausted peace.`,'World war')}
+ if(c.ten!=null&&!c.united){c.ten=clamp(c.ten+(de*20+g*8-sc*6-na*4+(c.flags.arms?4:0)+(50-c.har)*0.06+(c.focus==='defense'?2:0)-(c.flags.shared&&A>=3?1:0)-4.2)*k,0,100);
+  if(c.ten>=100&&A>=3&&(c.flags.arms||c.flags.shared)){if(!c.q.some(x=>x.id==='nukewar')&&!(c.card&&c.card.id==='nukewar')){c.ten=95;c.crisY=c.yrs;c.q.unshift({id:'nukewar',urgent:1})}}
+  else if(c.ten>=100){c.ten=55;c.pop*=0.85;c.har=Math.max(0,c.har-15);S.bio*=0.99;note(S,'disaster',`War breaks out between ${natList(c)}. Millions die before an exhausted peace.`,'World war')}
   else if(c.ten>=85&&c.yrs-(c.crisY??-9e9)>1500){c.crisY=c.yrs;c.q.unshift({id:'standoff',urgent:1})}}
+ if(A>=3&&c.flags.banned&&c.ten!=null&&!c.united&&!c.used.secret&&rnd(S)<k*0.015){c.used.secret=1;c.q.push({id:'secret'})}
  if(A>=1&&A<=4&&!c.used['plague'+A]&&rnd(S)<k*0.03){c.used['plague'+A]=1;c.q.push({id:'plague'})}
  if(A>=1&&c.dugA!==A&&S.ruins){const i=S.ruins.findIndex(r=>!r.found&&r.by!==S.species);if(i>=0){c.dugA=A;c.q.push({id:'ruins',i})}}
  if(c.ally&&(c.allyG||0)<3&&rnd(S)<k*0.015){c.allyG=(c.allyG||0)+1;c.tech=Math.min(100,c.tech+8);note(S,'alien',`The ${c.ally.nm} share more of their science with their ${S.species} allies.`)}}
+const LIMNUKE={pop:-.25,har:-20,eco:-15,bio:.93,ten:-50},LIMMSG='Two cities vanish in nuclear fire before the shooting stops.';
 function cardX(S,card,c,A){switch(card.id){
- case'standoff':{const n=c.nat||['East','West'],nk=!!(c.flags.arms&&A>=3),p=clamp((nk?0.62:0.75)+(c.flags.lesson?0.12:0)-Math.max(0,(c.ten||0)-80)/200,0.3,0.92);
-  return{t:A>=3?'Standoff':'Border war',d:`The ${n[0]} and the ${n[1]} are ready to fight. World tension is at ${Math.round(c.ten||0)}%.`,o:[{l:'Back down',fx:{ten:-30,sec:-8,har:-3}},{l:'Hold firm',fx:{risk:{p,win:{sec:8,ten:-15},lose:nk?{nuke:1}:{pop:-.15,har:-18,ten:-40},wm:'The other side backs off.',lm:nk?'Nobody backs off.':'The armies clash, and both sides bleed.'},h:`${Math.round(p*100)}% chance`+(nk?', or nuclear war':', or war')}},{l:'Call in a mediator',fx:{risk:{p:.55,win:{ten:-40,har:6},lose:{ten:5,har:-5},wm:'The mediator finds a deal both sides can live with.',lm:'The talks collapse in shouting.'},h:'55% chance'}}]}}
+ case'nukewar':{const nk=!!c.flags.arms,p=nk?(c.flags.lesson?.8:.7):(c.flags.lesson?.92:.85);
+  return{t:'World war',d:`War breaks out between ${natList(c)}, `+(nk?'and the missiles are armed and waiting.':'and every one of them has the bomb.'),o:[{l:'Fight it out',fx:{risk:{p,win:{pop:-.15,har:-15,ten:-40,bio:.99},lose:nk?{nuke:1}:LIMNUKE,wm:'The missiles stay in their silos. Millions still die before an exhausted peace.',lm:nk?'Somebody launches.':LIMMSG},h:`${Math.round(p*100)}% chance`+(nk?', or nuclear war':', or a limited nuclear exchange')}},{l:'Make peace at any price',fx:{pop:-.03,har:-10,sec:-15,ten:-50}}]}}
+ case'secret':{const n=c.nat||['rivals'],x=n[n.length-1];
+  return{t:'A secret program',d:`Spies report that the ${x} have been building the bomb in secret, in spite of the ban.`,o:[{l:'Expose them to the world',fx:{risk:{p:.65,win:{har:6,ten:-10},lose:{ten:20,har:-6,flag:'shared',unflag:'banned'},wm:"Under the world's glare, they take it apart.",lm:'They refuse, and the ban collapses. Soon every nation has the bomb.'},h:'65% chance, or the ban collapses'}},{l:'Build our own',fx:{sec:12,har:-10,ten:15,flag:'arms',unflag:'banned',h:'+Security · −Harmony · Starts an arms race'}},{l:'Look the other way',fx:{ten:8,flag:'shared',unflag:'banned',h:'The ban quietly dies'}}]}}
+ case'standoff':{const n=c.nat||['East','West'],nk=!!(c.flags.arms&&A>=3),sh=!nk&&!!(c.flags.shared&&A>=3),CW={pop:-.15,har:-18,ten:-40},p=clamp((nk?0.62:0.75)+(c.flags.lesson?0.12:0)-Math.max(0,(c.ten||0)-80)/200,0.3,0.92);
+  return{t:A>=3?'Standoff':'Border war',d:`The ${n[0]} and the ${n[1]} are ready to fight. World tension is at ${Math.round(c.ten||0)}%.`,o:[{l:'Back down',fx:{ten:-30,sec:-8,har:-3}},{l:'Hold firm',fx:{risk:{p,win:{sec:8,ten:-15},lose:nk?{nuke:1}:sh?{risk:{p:.85,win:CW,lose:LIMNUKE,wm:'Both sides bleed, but the missiles stay home.',lm:LIMMSG}}:CW,wm:'The other side backs off.',lm:nk?'Nobody backs off.':'The armies clash, and both sides bleed.'},h:`${Math.round(p*100)}% chance`+(nk?', or nuclear war':sh?', or war (small nuclear risk)':', or war')}},{l:'Call in a mediator',fx:{risk:{p:.55,win:{ten:-40,har:6},lose:{ten:5,har:-5},wm:'The mediator finds a deal both sides can live with.',lm:'The talks collapse in shouting.'},h:'55% chance'}}]}}
  case'plague':return c.focus==='medicine'?{t:'A new plague',d:'A deadly disease is spreading through the cities. Your doctors are ready.',o:[{l:'Roll out the cure',fx:{pop:-.02,har:4,h:'Your medicine focus pays off'}}]}
   :{t:'A new plague',d:'A deadly disease is spreading through the cities.',o:[{l:'Quarantine the cities',fx:{pop:-.08,har:-8,tech:-4}},{l:'Keep trade open',fx:{risk:{p:.5,win:{tech:4},lose:{pop:-.3,har:-10},wm:'The plague burns out on its own.',lm:'The plague rages through every city.'},h:'50% chance'}}]};
  case'ruins':{const r=(S.ruins||[])[card.i]||{by:'old ones',how:'fade',t:S.t,ws:[]},ago=S.t-r.t,ag=ago>=1000?`${(ago/1000).toFixed(1)} billion years`:ago>=1?`${Math.round(ago)} million years`:'thousands of years';
@@ -1571,6 +1578,7 @@ function civX(cm){
  if(S.colony&&S.colony.by===S.species)rows.push(['Colony',`${S.colony.where.replace(/^the /,'The ')}, ${fmtPop(S.colony.pop)}`]);
  if(cm.ally)rows.push(['Allies',`The ${cm.ally.nm}`]);
  if(cm.flags.lesson)rows.push(['Lessons','From old ruins']);
+ if(cm.age>=3&&(cm.flags.arms||cm.flags.shared||cm.flags.banned))rows.push(['The bomb',cm.flags.arms?'Arms race':cm.flags.shared?'Every nation has it':'Banned']);
  if(S.ruins&&S.ruins.length)rows.push(['Ruins found',`${S.ruins.filter(r=>r.found).length} of ${S.ruins.length}`]);
  const F=$('cvfacts');F.textContent='';for(const[a,b]of rows){const d=document.createElement('div'),x=document.createElement('span'),y=document.createElement('b');x.textContent=a;y.textContent=b;d.append(x,y);F.append(d)}
  F.hidden=!rows.length;$('cvworld').hidden=!nat&&!rows.length;
