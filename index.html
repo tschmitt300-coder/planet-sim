@@ -24,6 +24,7 @@ function psSave(){try{const f=window.claude.hot._f;if(f){const d=f();if(d&&d.S)l
 setInterval(psSave,5000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')psSave()});addEventListener('pagehide',psSave);
 </script>
 
+
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Planet simulator</title>
 <meta name="claude:search" content="A planet simulator game that follows one world from a molten ball of dust through its first oceans, microbes, oxygen, animals, forests, minds and the death of its star. Continents drift into supercontinents, asteroids and flood volcanoes cause mass extinctions, and you spend cosmic energy on comets, sparks of life, volcanoes, algae blooms orbit nudges and guiding young civilizations, an ozone layer that supernovas can strip, stellar flares, coronal mass ejections and auroras, multiple moons that collide or break into rings, aimed by tapping the planet, alien visitors you can welcome or turn away, invasions and alien occupation, a mode where you lead the civilization through the ages, with rockets, space stations and a moon base, with priority sliders and decision cards, a choice of day length from 6 hours to 40 days, with red dwarf eyeball worlds, supernovas, rogue planets, a calm-to-wild disaster setting, seed codes, achievements, a hall of fame and an ambient soundscape. A rotating pixel planet on a starfield with live climate gauges, a timeline and scrubbable charts of the planet's whole history, like a god game or SimEarth.">
@@ -58,7 +59,7 @@ button:disabled{opacity:.42;cursor:not-allowed}
 </style>
 <header class="top">
  <div><h1 id="pname">Planet simulator</h1><p id="era">A star waits for a world</p><p id="sline" hidden></p></div>
- <div class="age"><b id="age">0.00</b><span id="ageu">billion years</span></div>
+ <div class="hr"><button class="qb" id="qtop" aria-label="How to play">?</button><div class="age"><b id="age">0.00</b><span id="ageu">billion years</span></div></div>
 </header>
 
 <section class="left">
@@ -213,7 +214,8 @@ button:disabled{opacity:.42;cursor:not-allowed}
   <div class="g"><div class="gh">Ice<b id="v-ice">–</b></div><div class="gb"><i id="b-ice" style="background:var(--ice)"></i></div></div>
   <div class="g"><div class="gh">Sunlight vs Earth<b id="v-sun">–</b></div><div class="gb"><i id="b-sun" style="background:#ffe2b8"></i></div></div>
   <div class="g"><div class="gh">Star activity<b id="v-act">–</b></div><div class="gb"><i id="b-act"></i></div></div>
-  <div class="g"><div class="gh">Magnetic field<b id="v-mag">–</b></div><div class="gb"><i id="b-mag"></i></div></div>
+  <div class="g"><div class="gh">Star life<b id="v-slife">–</b></div><div class="gb"><i id="b-slife"></i></div></div>
+<div class="g"><div class="gh">Magnetic field<b id="v-mag">–</b></div><div class="gb"><i id="b-mag"></i></div></div>
   <div class="g"><div class="gh">Moons<b id="v-moon">–</b></div><div class="gb"><i id="b-moon" style="background:#cfd3dc"></i></div></div>
   <div class="g"><div class="gh">Day length<b id="v-day">–</b></div><div class="gb"><i id="b-day" style="background:#b9c3d6"></i></div></div>
   <div class="g wide" id="g-grd" hidden><div class="gh">Guardian satellites<b id="v-grd">–</b></div><div class="gb"><i id="b-grd" style="background:#ffc46b"></i></div></div>
@@ -317,7 +319,7 @@ button:disabled{opacity:.42;cursor:not-allowed}
  <div class="row" style="margin-top:10px"><button id="copy">Copy seed code</button><button id="newp">New planet</button></div>
 </section>
 </div>
-<p class="ver">Planet simulator · version <span class="vnum" data-ver="28">28</span></p>
+<p class="ver">Planet simulator · version <span class="vnum" data-ver="29">29</span></p>
 </aside>
 </div>
 
@@ -363,7 +365,7 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
 </style>
 <div id="setup" class="ov" role="dialog" aria-labelledby="seth">
  <div class="card">
-  <h2 id="seth">Planet simulator</h2>
+  <div class="hhead"><h2 id="seth">Planet simulator</h2><button class="qb" data-help="start" aria-label="How to play">?</button></div>
   <p>Pick a star and shape a world. Then watch billions of years of fire, ice, life and death, and meddle when you like.</p>
   <div class="fl"><label for="nm">Name your planet</label><input type="text" id="nm" maxlength="18" autocomplete="off"></div>
   <div class="fl"><label for="snm">Name your star</label><input type="text" id="snm" maxlength="18" autocomplete="off"></div>
@@ -403,7 +405,7 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
   <div class="fl"><label for="seedin">Seed code (optional)</label><div class="row seedrow"><input type="text" id="seedin" placeholder="GEM-100-NERA-1K4Z9X" autocomplete="off" spellcheck="false"><button id="seedgo">Use code</button></div><p class="hint" id="seedmsg"></p></div>
   <div class="row"><button id="rand">Randomize</button><button id="go" class="pri">Form the planet</button></div>
   <button id="back" hidden>Back to my planet</button>
-  <p class="ver">Version <span class="vnum vcopy">28</span></p>
+  <p class="ver">Version <span class="vnum vcopy">29</span></p>
   <details><summary>Past planets <span id="famen"></span></summary><ol class="fame" id="fame"></ol></details>
   <details><summary>Achievements <span id="achn"></span></summary><div class="ach" id="ach"></div></details>
  </div>
@@ -411,6 +413,10 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
 <style>
 .card.wide{width:min(100%,960px)}
 .hhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.qb{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;flex:none;font:700 16px/1 Outfit,sans-serif;display:grid;place-items:center;color:var(--mut);background:transparent;border:1px solid var(--line)}
+.qb:hover{color:var(--ink);border-color:var(--mut)}
+.hr{display:flex;align-items:flex-start;gap:12px}.hbtns{display:flex;gap:8px;align-items:center}
+#help{z-index:40}#helpt{margin-top:-4px}.helpb{display:grid;gap:10px}.helpb[hidden]{display:none}.helpb p{margin:0;color:var(--ink)}.helpb ul{margin:0;padding-left:20px;display:grid;gap:8px}.helpb li{color:var(--mut);line-height:1.45}.helpb li b{color:var(--ink)}
 .hhead h2{font-size:clamp(26px,6vw,40px)}
 .hread{font-weight:600;font-size:17px}.hread span{color:var(--life)}
 .hvals{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:4px 18px;font-size:14px;color:var(--mut)}
@@ -424,9 +430,72 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
 .hlog button{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;width:100%;text-align:left;border:0;background:transparent;padding:4px 0;min-height:0;font-size:15px;line-height:1.4}
 .hlog button:hover span{color:#fff}
 </style>
+<div id="help" class="ov" hidden role="dialog" aria-labelledby="helph">
+ <div class="card wide">
+  <div class="hhead"><h2 id="helph">How to play</h2><button id="helpx">Close</button></div>
+  <div class="chips" id="helpt"><button data-h="start">Getting started</button><button data-h="planet">Your planet</button><button data-h="life">Life</button><button data-h="powers">Powers</button><button data-h="civ">Civilizations</button><button data-h="space">Sky and space</button><button data-h="history">History and saving</button></div>
+  <div class="helpb" data-h="start">
+   <p>Pick a star and shape a world, then watch billions of years unfold. Step in with cosmic powers whenever you like.</p>
+   <ul><li><b>Earth-like start:</b> Yellow sun, Earth size, orbit 1.0, 24-hour day.</li>
+   <li><b>Star:</b> orange dwarfs live long but are dim. White stars are bright and die young. Red dwarfs last for ages but lock one face to the star and throw flares.</li>
+   <li><b>Disasters:</b> Calm, Normal or Wild. Wild is brutal. <b>Aliens</b> can be off, rare or frequent.</li>
+   <li><b>Seed code:</b> replays a planet exactly. Share it to give someone the same world.</li>
+   <li><b>Speed:</b> ½×, 1×, 3× and 10×. Pause any time. The game pauses on its own when it needs a decision.</li>
+   <li><b>Tap the planet</b> to see what's happening at that spot.</li></ul>
+  </div>
+  <div class="helpb" data-h="planet">
+   <ul><li><b>Air temperature</b> is the big one. Complex life likes 0–40 °C, and intelligence needs 5–32 °C.</li>
+   <li><b>CO₂ is the thermostat.</b> Volcanoes add it and rain on rock slowly pulls it out. More CO₂ means warmer.</li>
+   <li><b>Oxygen</b> comes from life itself. Animals need it, and it builds the ozone layer.</li>
+   <li><b>Ozone</b> shields land life from UV. Supernovae can shred it, but it heals.</li>
+   <li><b>Sea temperature</b> must be under 55 °C for multicellular life.</li>
+   <li><b>Magnetic field</b> keeps the star from stripping your air. When the core cools, the field dies and the air leaks away. Small planets cool faster.</li>
+   <li><b>Plate tectonics</b> recycle carbon and keep the climate steady. When they stop, the thermostat breaks.</li>
+   <li><b>Star life:</b> stars slowly brighten. Eventually the oceans boil, and later the star swells into a red giant.</li></ul>
+  </div>
+  <div class="helpb" data-h="life">
+   <p>Life climbs a ladder: microbes, oxygen, complex cells, seaweed, animals, the greening of the land, giants, minds and finally civilization.</p>
+   <ul><li>Each step needs the right temperature, enough oxygen, ozone and land, and time.</li>
+   <li><b>Intelligence</b> shows up about 100 million years after the Age of giants, if there are enough species and the climate stays between 5 and 32 °C.</li>
+   <li>Climate swings, impacts and supervolcanoes knock life back down the ladder. Mass extinctions happen.</li>
+   <li>Snowball freezes knock life back to multicellular. Only a deep freeze below −50 °C wipes it out.</li></ul>
+  </div>
+  <div class="helpb" data-h="powers">
+   <p>Energy refills slowly over time. Each power costs some. Comet and Supervolcano can be aimed by tapping the planet.</p>
+   <ul><li><b>Deflect</b> (35): when an asteroid is coming, nudge it away.</li>
+   <li><b>Spark life</b> (45): seeds life on a dead world. Once life exists, it makes the next leap about 12× likelier for 80 million years.</li>
+   <li><b>Comet</b> (30): fresh water and organics.</li>
+   <li><b>Supervolcano</b> (25): pumps out CO₂, which warms the planet.</li>
+   <li><b>Algae bloom</b> (25): pulls CO₂ down, which cools it.</li>
+   <li><b>Push orbit out / Pull orbit in</b> (70): cools or warms the planet for good. Push out late in the star's life to outrun the boiling oceans.</li>
+   <li><b>Capture a moon</b> (50) and <b>Guide them</b> (40, for civilizations you're not leading).</li></ul>
+  </div>
+  <div class="helpb" data-h="civ">
+   <p>When a species becomes intelligent, you can take the reins and lead them, or just watch.</p>
+   <ul><li><b>Sliders</b> split their effort between Growth, Science, Nature and Defense.</li>
+   <li><b>Research focus:</b> Energy, Medicine, Space or Defense. It shapes what they get good at.</li>
+   <li><b>Wonders</b> are built one at a time and give lasting bonuses. Stewards can still build them.</li>
+   <li><b>World tension</b> (from the Industrial Age): rival nations. Above 85% you get a standoff, and at 100% it's war. Summits and trade deals calm things down.</li>
+   <li><b>Decision cards</b> pop up as history happens. The Civ tab shows how your last choice played out.</li>
+   <li><b>How it ends:</b> leave for the stars (they leave guardian satellites behind), stay as stewards, or collapse. Fallen civilizations leave ruins for the next species, and a colony can save your civilization once.</li></ul>
+  </div>
+  <div class="helpb" data-h="space">
+   <ul><li><b>Moons</b> steady the planet's tilt, and their tides slowly lengthen the day. Small moons can spiral in and break into rings.</li>
+   <li><b>Flares and CMEs</b> from the star strip air when the magnetic field is weak. Auroras are the field doing its job.</li>
+   <li><b>Cosmic events:</b> nearby supernovae, passing stars, comet storms.</li>
+   <li><b>Aliens</b> (if switched on) may visit, trade, invade or even occupy. Yes, they can win.</li></ul>
+  </div>
+  <div class="helpb" data-h="history">
+   <ul><li><b>History</b> shows the whole story. Drag the chart to scrub through time, and filter by kind, including each civilization.</li>
+   <li>The <b>timeline</b> on the Planet tab shows the latest events.</li>
+   <li>The game <b>saves itself</b>. Finished planets go to Past planets on the start screen.</li>
+   <li><b>Achievements</b> are on the start screen too.</li></ul>
+  </div>
+ </div>
+</div>
 <div id="hist" class="ov" hidden role="dialog" aria-labelledby="histh">
  <div class="card wide">
-  <div class="hhead"><h2 id="histh">History</h2><button id="hclose">Close</button></div>
+  <div class="hhead"><h2 id="histh">History</h2><span class="hbtns"><button class="qb" data-help="history" aria-label="Help">?</button><button id="hclose">Close</button></span></div>
   <p class="hread" id="hread"></p>
   <div class="hvals" id="hvals"></div>
   <canvas id="hc" tabindex="0" aria-label="Charts of the planet's whole history. Drag across to scrub through time."></canvas>
@@ -1169,11 +1238,22 @@ function makeBg(){const w=cv.width,h=cv.height;bg.width=w;bg.height=h;const g=bg
 function resize(){const r=cv.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.max(200,Math.round(r.width*d)),h=Math.max(200,Math.round(r.height*d));if(w!==cv.width||h!==cv.height){cv.width=w;cv.height=h;makeBg()}}
 const ro=new ResizeObserver(resize);ro.observe(cv);
 
-function moon(R,X0,Y0,front){if(!S||!S.moons)return;for(const mo of S.moons){const sp=Math.pow(1.78/mo.a,1.5),an=ma*sp+mo.ph,z=Math.sin(an);if((z>0)!==front)continue;
- const ad=1.2+(mo.a-1.25)*0.4,x=X0+Math.cos(an)*R*ad,y=Y0+Math.sin(an)*R*ad*0.17-Math.cos(an)*R*ad*0.08,mr=R*(mo.k==='big'?0.16:mo.k==='mid'?0.11:0.05+0.07*mo.r)*(1+0.1*z);
- const C=[['#dedad2','#86827b','#252422'],['#d8c7b0','#8a7560','#2a221b'],['#cfcfcf','#707070','#1f1f1f']][mo.c||0];
- const g=cx.createRadialGradient(x-mr*0.45,y-mr*0.45,mr*0.1,x,y,mr*1.15);g.addColorStop(0,C[0]);g.addColorStop(0.65,C[1]);g.addColorStop(1,C[2]);cx.fillStyle=g;cx.beginPath();
- if(mo.k==='small')cx.ellipse(x,y,mr*1.18,mr*0.84,0.6,0,TAU);else cx.arc(x,y,mr,0,TAU);cx.fill();
+const MPAL=[['#dedad2','#86827b','#252422'],['#d8c7b0','#8a7560','#2a221b'],['#cfcfcf','#707070','#1f1f1f'],['#dba387','#8f5238','#2b150d'],['#eef4f8','#a9bccb','#2a3440'],['#9a958e','#4e4b47','#141312'],['#ece3a0','#b39a45','#3a2f12'],['#c9c8a8','#7a7a5c','#23231a'],['#e3c4c4','#94706f','#2c1e1e']];
+const MV=new WeakMap();let mvLast=0;
+function mvis(mo){let v=MV.get(mo);if(v)return v;let s=0;for(const ch of (mo.n||'')+mo.k+(mo.c||0))s=(Math.imul(s,31)+ch.charCodeAt(0))|0;const r=()=>{s=(Math.imul(s,1103515245)+12345)|0;return((s>>>8)&0xffff)/65536};
+ const pal=mo.k==='big'?(r()<0.75?0:[1,2,5][Math.floor(r()*3)]):1+Math.floor(r()*8);
+ v={pal,sz:0.82+r()*0.36,rot:r()*TAU,sq:mo.k==='small'?0.62+r()*0.25:mo.k==='mid'?0.9+r()*0.1:1,lump:Array.from({length:9},()=>(mo.k==='small'?0.22:mo.k==='mid'?0.06:0.02)*(r()*2-1)),
+  cr:Array.from({length:mo.k==='small'?2:4},()=>[r()*1.1-0.55,r()*1.1-0.55,0.1+r()*0.17]),th:mo.ph||0,streak:pal===4&&r()<0.7};MV.set(mo,v);return v}
+function moonPath(x,y,mr,v){cx.beginPath();const n=v.lump.length,pts=[];for(let i=0;i<n;i++){const a=v.rot+i*TAU/n,rr=mr*(1+v.lump[i]);pts.push([x+Math.cos(a)*rr,y+Math.sin(a)*rr*v.sq])}
+ for(let i=0;i<=n;i++){const p=pts[i%n],q=pts[(i+1)%n],mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;if(i===0)cx.moveTo(mx,my);else cx.quadraticCurveTo(p[0],p[1],mx,my)}cx.closePath()}
+function moonTick(dt){if(!S||!S.moons)return;for(const mo of S.moons){const v=mvis(mo);v.th+=dt*0.3*Math.pow(1.78/mo.a,1.5)}}
+function moon(R,X0,Y0,front){if(!S||!S.moons)return;for(const mo of S.moons){const v=mvis(mo),an=v.th,z=Math.sin(an);if((z>0)!==front)continue;
+ const ad=1.2+(mo.a-1.25)*0.4,x=X0+Math.cos(an)*R*ad,y=Y0+Math.sin(an)*R*ad*0.17-Math.cos(an)*R*ad*0.08,mr=R*(mo.k==='big'?0.16:mo.k==='mid'?0.11:0.05+0.07*mo.r)*v.sz*(1+0.1*z);
+ const C=MPAL[v.pal];const g=cx.createRadialGradient(x-mr*0.45,y-mr*0.45,mr*0.1,x,y,mr*1.15);g.addColorStop(0,C[0]);g.addColorStop(0.65,C[1]);g.addColorStop(1,C[2]);cx.fillStyle=g;
+ moonPath(x,y,mr,v);cx.fill();cx.save();moonPath(x,y,mr,v);cx.clip();
+ for(const[dx,dy,cr]of v.cr){cx.fillStyle='rgba(0,0,0,0.2)';cx.beginPath();cx.arc(x+dx*mr,y+dy*mr*v.sq,cr*mr,0,TAU);cx.fill();cx.fillStyle='rgba(255,255,255,0.07)';cx.beginPath();cx.arc(x+dx*mr-cr*mr*0.25,y+dy*mr*v.sq-cr*mr*0.25,cr*mr*0.7,0,TAU);cx.fill()}
+ if(v.streak){cx.strokeStyle='rgba(150,90,70,0.35)';cx.lineWidth=Math.max(0.8,mr*0.05);for(let i=0;i<4;i++){cx.beginPath();cx.moveTo(x-mr,y+mr*(i*0.4-0.7));cx.quadraticCurveTo(x,y+mr*(i*0.4-0.5),x+mr,y+mr*(i*0.4-0.8));cx.stroke()}}
+ cx.restore();
  if(mo.k==='big'&&(civLevel()>=5||(S.colony&&S.colony.where==='the moon'&&!S.colony.out))){if(S.colony&&S.colony.where==='the moon'){cx.fillStyle='rgba(255,225,170,0.9)';for(const[dx,dy]of[[-0.3,0.1],[0.05,-0.32],[-0.1,0.45]]){cx.beginPath();cx.arc(x+mr*dx,y+mr*dy,Math.max(1,mr*0.06),0,TAU);cx.fill()}}const bs=Math.max(1.5,mr*0.1);cx.fillStyle='rgba(255,215,150,0.95)';cx.beginPath();cx.arc(x+mr*0.38,y+mr*0.28,bs,0,TAU);cx.fill();cx.fillStyle='rgba(255,215,150,0.25)';cx.beginPath();cx.arc(x+mr*0.38,y+mr*0.28,bs*2.6,0,TAU);cx.fill()}}}
 function ring(R,X0,Y0,front){const rg=S&&S.ring;if(!rg)return;const age=(S.t-rg.t0)/rg.life,A=clamp(age<0.05?age/0.05:1-(age-0.05)/0.95,0,1);if(A<=0)return;
  cx.save();cx.translate(X0,Y0);cx.rotate(-0.38);cx.lineWidth=R*0.058;
@@ -1269,6 +1349,7 @@ function ui(){if(!S)return;const[a,u]=ageTxt(S.t);$('age').textContent=a;$('ageu
   const d=S.day||24;setBar('day',S.locked?1:Math.log10(d/6)/Math.log10(1000/6),S.locked?'Locked':d<100?Math.round(d)+' h':(d/24).toFixed(1)+' days')}
  setBar('ice',S.ice,Math.round(S.ice*100)+'%');
  setBar('bio',S.bio>0?Math.log10(S.bio)/7.1:0,S.bio<1?'None':fmtN(S.bio));
+ {const st=SIM.star(S),life=SIM.STARS[S.star].life;let fr,txt,col;if(st.ph==='main'){const left=Math.max(0,life-S.t);fr=1-S.t/life;txt=left>=1000?(left/1000).toFixed(1)+' bn yrs left':Math.round(left)+' Myr left';col=fr>0.4?'#7be0a0':fr>0.15?'#ffb35c':'#ff6a3d'}else{fr=0;txt=st.ph==='dwarf'?'White dwarf':'Dying giant';col='#ff6a3d'}setBar('slife',fr,txt,col)}
  setBar('sun',S.flux/2,S.flux>=10?Math.round(S.flux).toLocaleString()+'×':Math.round(S.flux*100)+'%');
  $('stage').textContent=S.civ&&S.civ.kind==='occupied'?'Occupied civilization':S.stage?SIM.STAGES[S.stage][0]:(S.lifeStart>=0?'Extinct':'No life yet');$('stage').style.color=S.stage?'':'var(--mut)';
  [...$('pips').children].forEach((p,i)=>{const n=i+1;p.className=n<=S.stage?'on'+(n===S.stage?' cur':''):n<=S.maxStage?'was':''});
@@ -1314,7 +1395,7 @@ function frame(now){const dt=Math.min(0.1,(now-last)/1000);last=now;
   if(S.pending&&$('sheet').hidden){$('sheetm').textContent=`A ${S.pending.size} km asteroid is on a collision course with ${S.name}. Life here has a lot to lose.`;$('sheet').hidden=false;$('defl').disabled=S.energy<35;$('defl').focus({preventScroll:true})}
   if(S.over&&!endShown&&!endQ){endQ=true;setTimeout(()=>{endQ=false;if(S&&S.over&&!endShown)ending()},1400)}
   if(now-lastUI>220){lastUI=now;ui()}}
- aur=Math.max(0,aur-dt*0.3);spin+=dt*0.032*(S&&!S.locked?24/(S.day||24):1);cdrift+=dt*0.004;ma+=dt*0.3;
+ aur=Math.max(0,aur-dt*0.3);spin+=dt*0.032*(S&&!S.locked?24/(S.day||24):1);cdrift+=dt*0.004;ma+=dt*0.3;moonTick(dt);
  draw(dt);requestAnimationFrame(frame)}
 
 /* ---------- controls ---------- */
@@ -1405,6 +1486,15 @@ function openHist(){if(!S)return;hWas=running;running=false;$('histh').textConte
 $('hopen').onclick=openHist;
 $('eh').onclick=()=>{$('end').hidden=true;openHist();hWas=false};
 $('hclose').onclick=()=>{$('hist').hidden=true;running=hWas;ui()};
+let helpWas=null;
+function openHelp(t){if(helpWas===null){helpWas=running;running=false}showHelp(t||'start');$('help').hidden=false;$('helpx').focus({preventScroll:true})}
+function showHelp(t){for(const b of $('helpt').children)b.setAttribute('aria-pressed',b.dataset.h===t);for(const d of document.querySelectorAll('.helpb'))d.hidden=d.dataset.h!==t}
+$('helpt').onclick=e=>{const b=e.target.closest('button');if(b)showHelp(b.dataset.h)};
+$('helpx').onclick=()=>{$('help').hidden=true;if(helpWas!==null){running=helpWas;helpWas=null}};
+$('help').addEventListener('click',e=>{if(e.target.id==='help')$('helpx').onclick()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('help').hidden)$('helpx').onclick()});
+$('qtop').onclick=()=>{const t=document.querySelector('[role=tab][aria-selected=true]');const id=t?t.id:'';openHelp(id==='t-pw'?'powers':id==='t-cv'?'civ':'planet')};
+for(const b of document.querySelectorAll('.qb[data-help]'))b.onclick=()=>openHelp(b.dataset.help);
 $('hf').onclick=e=>{const b=e.target.closest('button');if(!b)return;hFil=b.dataset.f;for(const x of $('hf').children)x.setAttribute('aria-pressed',x===b);hList()};
 $('hlog').onclick=e=>{const b=e.target.closest('button');if(!b)return;hSet(+b.dataset.t);$('hc').scrollIntoView({behavior:'smooth',block:'center'})};
 const hc=$('hc'),hPos=e=>{const r=hc.getBoundingClientRect();hSet((e.clientX-r.left)/r.width*S.t)};
